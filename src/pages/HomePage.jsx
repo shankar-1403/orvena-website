@@ -41,20 +41,6 @@ const products = [
     href: '/clinicos',
     head: 'from-[#14647c] to-[#14647c]', // logo light green
   },
-  {
-    tag: 'Nutritionist-guided programs',
-    title: 'Disease Reversal',
-    text: 'Reverse Chronic Conditions Through Targeted Clinical Nutrition',
-    points: [
-      'Dedicated clinical nutritionist, diet & fitness coaching',
-      'Support lower medicine dependency alongside your doctor',
-      'CGM tracking, weekly 1:1 consults, WhatsApp support',
-      '10,000+ patients helped',
-    ],
-    link: 'Explore programs',
-    href: '/disease-reversal',
-    head: 'from-accent-deep to-accent',
-  },
 ]
 
 const connects = [
@@ -70,15 +56,10 @@ const connects = [
     title: 'Consult',
     text: 'Book a doctor on the Orvena network. Your Insights summary reaches them in ClinicOS.',
   },
-  {
-    title: 'Treat & reverse',
-    text: 'The prescription comes back to your app, and Disease Reversal programs help you heal for good.',
-  },
 ]
 
 const numbers = [
   { value: '100K+', label: 'Users across HealthOS and ClinicOS' },
-  { value: '10,000+', label: 'Patients helped through Disease Reversal' },
   { value: '2 hours', label: 'To turn a blood report into readings' },
   { value: '100+', label: 'Doctors on the Orvena network' },
 ]
@@ -124,7 +105,7 @@ export default function HomePage() {
           />
         </Reveal>
 
-        <div className="mt-8 grid gap-3 sm:mt-10 lg:grid-cols-3">
+        <div className="mt-8 grid gap-3 sm:mt-10 lg:grid-cols-2">
           {products.map((product, index) => (
             <Reveal key={product.title} delay={0.06 * index} className="h-full">
               <Link to={product.href} className="group block h-full">

@@ -40,7 +40,7 @@ function Connector({ down }) {
 
 export function JourneyRail({ items }) {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-x-7 lg:pb-14">
+    <ol className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-x-7 lg:pb-14">
       {items.map((item, i) => {
         const Icon = stepIcons[i % stepIcons.length]
         const look = stepLooks[i % stepLooks.length]
@@ -113,11 +113,11 @@ export function NumbersBand({ items }) {
         <div aria-hidden="true" className="bg-dot-grid pointer-events-none absolute inset-0 opacity-[0.12]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-[90px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-teal/40 blur-[90px]" />
-        <dl className="relative grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+        <dl className="relative grid grid-cols-1 md:grid-cols-3 gap-y-8 lg:grid-cols-3">
           {items.map((item, i) => (
             <div
               key={item.label}
-              className={`flex flex-col px-2.5 min-[400px]:px-3 sm:px-5 lg:px-6 ${i % 2 ? 'border-l border-white/12' : ''} ${i > 0 ? 'lg:border-l lg:border-white/12' : ''}`}
+              className={`flex flex-col px-2.5 min-[400px]:px-3 sm:px-5 lg:px-6 ${i % 2 ? 'border-0 md:border-l border-white/12' : ''} ${i > 0 ? 'border-0 md:border-l border-white/12' : ''}`}
             >
               <dt className="order-2 mt-3 max-w-[22ch] text-[13px] leading-5 text-white/70 sm:text-[14px]">{item.label}</dt>
               <dd className="order-1 whitespace-nowrap text-[22px] min-[360px]:text-[24px] font-extrabold leading-none tracking-[-0.04em] min-[400px]:text-[28px] min-[500px]:text-[34px] sm:text-[44px] lg:text-[38px] xl:text-[48px]">

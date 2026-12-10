@@ -24,7 +24,7 @@ const sections = [
     body: 'We may assist with hospital coordination, appointments, planning, travel guidance, stay and interpreters. We do not guarantee treatment success, visas, admission or specific outcomes. You remain responsible for passport and visa compliance, travel insurance, fitness to travel and personal travel costs unless otherwise agreed.',
   },
   {
-    title: 'Disease reversal & corporate wellness',
+    title: 'Corporate wellness',
     body: 'Lifestyle programs are educational and supportive. They are not guaranteed cures and not a substitute for medical treatment. Consult your physician before changing diet, exercise or medication. Corporate programs protect participant confidentiality; aggregated insights may be shared with an organization without identifying health data unless authorized.',
   },
   {

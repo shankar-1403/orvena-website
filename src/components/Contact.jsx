@@ -11,7 +11,7 @@ import Reveal from './ui/Reveal'
 const topics = [
   { value: 'healthos', label: 'HealthOS for me or my family' },
   { value: 'clinicos', label: 'A ClinicOS demo for my clinic or hospital' },
-  { value: 'reversal', label: 'A Disease Reversal program' },
+  // { value: 'reversal', label: 'A Disease Reversal program' },
 ]
 
 // conditions offered when the visitor picks a Disease Reversal program

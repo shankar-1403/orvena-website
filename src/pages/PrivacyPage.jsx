@@ -66,8 +66,7 @@ export default function PrivacyPage() {
         <div className="mt-6 rounded-[24px] bg-navy p-5 text-white sm:p-6">
           <h2 className="text-[16px] font-semibold">Contact & grievance officer</h2>
           <p className="mt-2 text-[14px] leading-7 text-white/70">
-            Privacy questions: info@orvenahealth.com. Designated grievance officer:
-            Suraj Singh, info@orvenahealth.com, with response within applicable legal timelines.
+            For privacy-related questions, please contact info@orvenahealth.com. We will respond within the applicable legal timelines.
           </p>
         </div>
       </Container>

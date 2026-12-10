@@ -20,7 +20,7 @@ export const navLinks = [
   // { label: 'About', href: '/about' },
   { label: 'HealthOS', href: '/healthos' },
   { label: 'ClinicOS', href: '/clinicos' },
-  { label: 'Disease Reversal', href: '/disease-reversal' },
+  // { label: 'Disease Reversal', href: '/disease-reversal' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -31,7 +31,7 @@ export const footerColumns = [
     links: [
       { label: 'HealthOS for patients', href: '/healthos' },
       { label: 'ClinicOS for doctors', href: '/clinicos' },
-      { label: 'Disease Reversal', href: '/disease-reversal' },
+      // { label: 'Disease Reversal', href: '/disease-reversal' },
     ],
   },
   {

@@ -26,9 +26,8 @@ export default function Footer() {
               </div>
               <p className="mt-3 max-w-[34ch] text-sm leading-6 text-white/60">
                 Connected health intelligence for families, clinicians, and care teams, powered by{' '}
-                <strong className="font-semibold text-white/85">HealthOS</strong>,{' '}
-                <strong className="font-semibold text-white/85">ClinicOS</strong>, and{' '}
-                <strong className="font-semibold text-white/85">Disease Reversal</strong>.
+                <strong className="font-semibold text-white/85">HealthOS</strong>, and{' '}
+                <strong className="font-semibold text-white/85">ClinicOS</strong>
               </p>
               {SHOW_COMPLIANCE ? (
               <div className="mt-3 flex flex-wrap gap-2">
