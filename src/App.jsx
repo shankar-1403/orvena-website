@@ -10,8 +10,7 @@ import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import PrivacyPage from './pages/PrivacyPage'
 import TermsPage from './pages/TermsPage'
-// Blog is switched off for now. Uncomment these and the routes below to bring it back.
-// import BlogPage from './pages/BlogPage'
+import BlogPage from './pages/BlogPage'
 
 // Admin area (enquiries CMS). Loaded only when visited, so it adds nothing to the public pages.
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'))
@@ -20,7 +19,7 @@ const AdminDoctorsPage = lazy(() => import('./pages/admin/AdminDoctorsPage'))
 const AdminBlogsPage = lazy(() => import('./pages/admin/AdminBlogsPage'))
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
 const AdminHome = lazy(() => import('./pages/admin/AdminHome'))
-// const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
 
 // The site follows the new site map: Home, About, HealthOS, ClinicOS, Disease Reversal, Contact.
 // Old URLs redirect to the closest new page.
@@ -105,7 +104,6 @@ export default function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
-        {/* Blog switched off for now.
         <Route path="/blog" element={<BlogPage />} />
         <Route
           path="/blog/:id"
@@ -115,8 +113,6 @@ export default function App() {
             </Suspense>
           }
         />
-        */}
-        <Route path="/blog/*" element={<Navigate to="/" replace />} />
 
         <Route path="/services" element={<Navigate to="/" replace />} />
         <Route path="/services/:serviceId" element={<Navigate to="/" replace />} />

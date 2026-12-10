@@ -47,7 +47,7 @@ export const footerColumns = [
     links: [
       // { label: 'About Orvena', href: '/about' },
       { label: 'Contact us', href: '/contact' },
-      // { label: 'Blog', href: '/blog' }, // blog switched off for now
+      { label: 'Blog', href: '/blog' },
       { label: 'Privacy Policy', href: '/privacy' },
       { label: 'Terms & Conditions', href: '/terms' },
     ],
