@@ -1,22 +1,19 @@
-import { Outlet } from 'react-router-dom'
-import Navbar from './Navbar'
-import Footer from './Footer'
-import ScrollToTop from './ScrollToTop'
-import { usePointerGlow } from '../hooks/usePointerGlow'
+import { Outlet, ScrollRestoration } from 'react-router';
+import Header from './Header.jsx';
+import Footer from './Footer.jsx';
 
+/* A page opened directly has the key "default" whatever its address, so remember those by address */
+const scrollKey = ({ key, pathname, hash }) => (key === 'default' ? pathname + hash : key);
+
+/* Shared by every page */
 export default function Layout() {
-  usePointerGlow()
-
   return (
-    <div className="min-h-svh bg-pale text-ink">
-      <Navbar />
-      <div className="flex flex-col gap-3 px-3 pb-3 pt-[88px] sm:gap-4 sm:px-4 sm:pb-4 sm:pt-[100px]">
-        <main id="main" className="flex flex-col gap-3 sm:gap-4">
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
-      <ScrollToTop />
-    </div>
-  )
+    <>
+      <a href="#main" className="absolute -left-[999px] z-50 bg-white p-2.5 focus:left-4 focus:top-4">Skip to content</a>
+      <Header />
+      <Outlet />
+      <Footer />
+      <ScrollRestoration getKey={scrollKey} />
+    </>
+  );
 }

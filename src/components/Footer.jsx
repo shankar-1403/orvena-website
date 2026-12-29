@@ -1,143 +1,51 @@
-import { ArrowUpRight, Lock, Mail, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { SHOW_COMPLIANCE, contact, footerColumns } from '../data/site'
-import Logo from './ui/Logo'
-import Container from './ui/Container'
-import SectionCard from './ui/SectionCard'
+import { Link } from 'react-router';
+import Button from './Button.jsx';
+import { CONTACT, PATHS } from '../data/content.js';
+import { contactLink } from '../lib/contact.js';
+
+const PLAY_STORE = 'https://play.google.com/store/search?q=Orvena%20Health&c=apps';
+const linkClass = 'flex min-h-11 items-center text-pale hover:text-white hover:underline';
 
 export default function Footer() {
   return (
-    <SectionCard as="footer" className="bg-navy text-white shadow-lift">
-        <div aria-hidden="true" className="bg-dot-grid-light pointer-events-none absolute inset-0 opacity-50" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-16 top-0 h-56 w-56 rounded-full bg-accent/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 bottom-10 h-48 w-48 rounded-full bg-teal/30 blur-3xl"
-        />
-
-        <Container className="relative py-7 lg:py-8">
-          <div className="flex flex-col gap-5 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className="inline-flex rounded-2xl bg-white px-3 py-1.5">
-                <Logo />
-              </div>
-              <p className="mt-3 max-w-[34ch] text-sm leading-6 text-white/60">
-                Connected health intelligence for families, clinicians, and care teams, powered by{' '}
-                <strong className="font-semibold text-white/85">HealthOS</strong>, and{' '}
-                <strong className="font-semibold text-white/85">ClinicOS</strong>
-              </p>
-              {SHOW_COMPLIANCE ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {[
-                  [ShieldCheck, 'HIPAA Compliant'],
-                  [Lock, 'DPDP Compliant'],
-                ].map(([Icon, text]) => (
-                  <span
-                    key={text}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white/70"
-                  >
-                    <Icon className="h-3 w-3 text-mint" aria-hidden="true" />
-                    {text}
-                  </span>
-                ))}
-              </div>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              {/* Phone number hidden on request.
-              <a href={contact.phoneHref}>24/7 {contact.phone}</a> */}
-              <a
-                href={`mailto:${contact.email}`}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:border-mint/40 hover:bg-white/12 lg:min-h-0"
-              >
-                <Mail className="h-3.5 w-3.5 shrink-0 text-mint" />
-                <span className="truncate">{contact.email}</span>
-              </a>
-              <Link
-                to="/contact"
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-deep lg:min-h-0"
-              >
-                Talk to an expert
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
+    <footer className="bg-deep pb-8 pt-[clamp(56px,7vw,96px)] text-white">
+      <div className="shell">
+        {/* Contact */}
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <h2 className="text-[clamp(36px,5vw,68px)]">Still have a question?</h2>
+            <p className="mt-4 max-w-[40em] text-balance text-[17px] text-pale md:text-[19px]">
+              Whether it is for your family, clinic, pharmacy, lab or company, our team will help you find the right way to start with Orvena.
+            </p>
           </div>
-
-          <div className="grid gap-6 py-5 sm:grid-cols-2 md:grid-cols-3">
-            {footerColumns.map((column) => (
-              <div key={column.title}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint/80">
-                  {column.title}
-                </p>
-                <ul className="mt-1 lg:mt-2.5 lg:space-y-1.5">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      {link.external ? (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-block py-2 text-sm text-white/55 transition-colors hover:text-white lg:py-0"
-                        >
-                          {link.label}
-                        </a>
-                      ) : (
-                        <Link
-                          to={link.href}
-                          className="inline-block py-2 text-sm text-white/55 transition-colors hover:text-white lg:py-0"
-                        >
-                          {link.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3.5 lg:flex-col lg:items-start">
+            <b className="select-all font-display text-[clamp(18px,2.2vw,24px)] font-bold wrap-anywhere lg:order-first">{CONTACT.email}</b>
+            <Button href={contactLink('I have a question')} className="order-first w-full sm:w-auto lg:order-none lg:w-full">{CONTACT.whatsapp ? 'Chat on WhatsApp' : 'Write to us'}</Button>
           </div>
+        </div>
 
-          <p
-            aria-hidden="true"
-            className="select-none overflow-hidden whitespace-nowrap text-[32px] font-extrabold leading-none tracking-[-0.07em] text-white/[0.06] sm:text-[48px] md:text-[56px]"
-          >
-            ORVENA
+        {/* Pages and app */}
+        <div className="mt-12 flex flex-col gap-x-10 gap-y-5 border-t border-[#2B5265] pt-8 text-[15px] font-semibold md:mt-16 lg:flex-row lg:items-center lg:justify-between">
+          <Link to="/" className="self-start lg:self-auto">
+            <img src="/img/logo_white.webp" alt="Orvena home" className="h-[30px] w-auto max-w-none" />
+          </Link>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-7 md:grid-cols-3 lg:flex">
+            {PATHS.map(p => <Link key={p.id} to={`/${p.id}`} className={linkClass}>{p.door}</Link>)}
+            <a href={PLAY_STORE} target="_blank" rel="noopener" className={linkClass}>
+              App on Google Play
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </nav>
+        </div>
+
+        {/* Small print */}
+        <div className="mt-6 flex flex-col gap-x-16 gap-y-3 border-t border-[#2B5265] pt-6 text-sm text-pale lg:flex-row lg:justify-between">
+          <p className="max-w-[58em]">
+            Orvena shows information, not a diagnosis. Always consult your doctor. Orvena is not a cashless service or an insurance policy. All demos use sample data, not real people.
           </p>
-
-          <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-4 text-[12px] leading-5 text-white/40 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p>© {new Date().getFullYear()} Orvena Health. All rights reserved.</p>
-              <p className="mt-1 text-white/70">
-                A subsidiary of{' '}
-                <a
-                  href="https://credarc.in"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-mint underline underline-offset-2 transition-colors hover:text-white"
-                >
-                  CredArc Technologies Pvt Ltd
-                </a>
-              </p>
-            </div>
-            <div className="max-w-xl sm:text-right">
-              <p>
-                Privacy: we protect healthcare information and do not sell personal medical data.{' '}
-                <Link to="/privacy" className="text-white/70 underline-offset-2 hover:text-white hover:underline">
-                  Privacy Policy
-                </Link>
-              </p>
-              <p className="mt-1">
-                Guidance on this site does not replace a physician’s clinical judgment.{' '}
-                <Link to="/terms" className="text-white/70 underline-offset-2 hover:text-white hover:underline">
-                  Terms &amp; Conditions
-                </Link>
-              </p>
-            </div>
-          </div>
-        </Container>
-    </SectionCard>
-  )
+          <p className="flex-none">A CredArc group venture.</p>
+        </div>
+      </div>
+    </footer>
+  );
 }

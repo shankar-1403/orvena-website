@@ -1,5 +1,3 @@
 {
-  "projects": {
-    "default": "orvena-website"
-  }
+  "projects": { "default": "orvena-website-app" }
 }
