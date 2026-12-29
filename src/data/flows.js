@@ -14,6 +14,8 @@ const moods = items => ({ type: 'moods', items });
 const metrics = items => ({ type: 'metrics', items });
 const speedometer = (label, score, note, change) => ({ type: 'speedometer', label, score, note, change });
 const paper = (lab, date, rows) => ({ type: 'paper', lab, date, rows });
+/* ghost: a faded preview of what a screen will hold once data arrives ('dashboard' or 'list') */
+const ghost = kind => ({ type: 'ghost', kind });
 
 const LAB_A = [paper('Hospital lab', '12 Sep', [['Glycated Hb', '7.4'], ['FBS', '131'], ['Low Density Lipo.', '141'], ['Vitamin D Total', '21']])];
 const LAB_B = [paper('City lab', '14 Dec', [['HbA1c (HPLC)', '8.0'], ['Glucose - F', '148'], ['LDL Chol. Direct', '118'], ['25-OH Vit D', '34']])];
@@ -75,7 +77,7 @@ export const FLOWS = {
       { on: 0, go: 'Send the case', say: 'A patient in another city wants a specialist to look at their case. They choose what to share.',
         s: [
           [head('Second opinion', 'New'), row('Speciality', 'Cardiology'), row('Share', '6 reports', 'ok'), tell('“Do I need surgery now?”'), fake('Send request')],
-          [head('Cases', '0 waiting'), tell('No cases waiting.')]
+          [head('Cases', '0 waiting'), tell('No cases waiting.'), ghost('list')]
         ] },
       { on: 1, fly: 'Full case', go: 'Accept the case', say: 'You see the question, the full history and your fee before you accept. No chasing for files.',
         s: [
@@ -100,7 +102,7 @@ export const FLOWS = {
       { on: 0, go: 'Choose this chemist', say: 'The doctor has saved a prescription. The patient picks where to buy it.',
         s: [
           [head('New prescription', '3 medicines'), tell('Where do you want to collect?'), row('Your chemist', '400 m', 'hot'), row('Another chemist', '1.2 km'), fake('Send order')],
-          [head('Orders', '0 waiting'), tell('No new orders.')]
+          [head('Orders', '0 waiting'), tell('No new orders.'), ghost('list')]
         ] },
       { on: 1, fly: 'Prescription', go: 'Check and pack', say: 'Typed, complete and checked against your shelf. One item is running low, so you know to reorder.',
         s: [
@@ -154,7 +156,7 @@ export const FLOWS = {
       { on: 0, go: 'See what HR sees', say: 'The employee sees everything about their own health, and what to do next.',
         s: [
           [head('My health', 'Score 68'), stats(stat('HbA1c', '6.1', '5.8', [5.5, 5.6, 5.8, 6.1], 'bad'), stat('Weight, kg', '76', '78', [80, 79, 78, 76], 'ok')), row('Next step', 'Dietitian call', 'hot'), row('My reports', '7')],
-          [head('Overview', ''), tell('Waiting for group totals.')]
+          [head('Overview', ''), tell('Waiting for group totals.'), ghost('dashboard')]
         ] },
       { on: 1, fly: 'Totals only', go: 'See the Health Score', say: 'HR sees where the group is heading, so the programme can focus on what matters.',
         s: [

@@ -48,7 +48,7 @@ export default function Flow({ flow }) {
 
   return (
     <div ref={box}>
-      <div ref={stage} className={`relative flex min-h-[556px] items-center justify-center ${crowded ? 'lg:gap-6' : 'lg:gap-10'}`}>
+      <div ref={stage} className={`relative isolate flex min-h-[556px] items-center justify-center lg:min-h-[440px] lg:liquid-stage lg:rounded-[40px] lg:px-8 lg:py-2 ${crowded ? 'lg:gap-6' : 'lg:gap-10'}`}>
         {flow.screens.map((screen, i) => (
           <Device
             key={i}
@@ -64,7 +64,7 @@ export default function Flow({ flow }) {
         {flight && <FlyChip key={flight.id} text={flight.text} from={flight.from} getTarget={() => centre(flight.to)} onDone={() => setFlight(null)} />}
       </div>
 
-      <div className="mx-auto mt-6 grid max-w-[1072px] items-center gap-x-12 gap-y-4 md:mt-9 md:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mx-auto mt-4 grid max-w-[1072px] items-center gap-x-12 gap-y-2 md:mt-5 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex items-center gap-3 md:col-span-2">
           <div className="flex flex-1 gap-1.5" role="img" aria-label={`Step ${at + 1} of ${flow.steps.length}`}>
             {flow.steps.map((_, i) => (
@@ -94,7 +94,7 @@ export default function Flow({ flow }) {
             </button>
           )}
         </div>
-        <p aria-live={playing ? 'off' : 'polite'} className="min-h-[5.4em] font-display text-[clamp(18px,1.6vw,22px)] font-bold leading-[1.35] tracking-[-0.01em] md:min-h-[4.05em] lg:min-h-[2.7em]">{step.say}</p>
+        <p aria-live={playing ? 'off' : 'polite'} className="min-h-[5.4em] font-display text-[clamp(17px,1.4vw,20px)] font-bold leading-[1.35] tracking-[-0.01em] md:min-h-[4.05em] lg:min-h-[2.7em]">{step.say}</p>
         <Button look={step.go ? 'white' : 'outline'} arrow={!!step.go} onClick={next} className="w-full md:w-auto md:min-w-[238px]">
           {step.go ?? 'Start again'}
         </Button>

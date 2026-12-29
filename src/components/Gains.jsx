@@ -1,10 +1,3 @@
-/* A soft light that follows the pointer across a card */
-const follow = e => {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-};
-
 /* One icon per gain, matched by its title (24-unit grid). Tinted shapes use class T. */
 const T = 'fill-current/15 stroke-none';
 const ICONS = {
@@ -29,64 +22,56 @@ const Icon = ({ title, className }) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className={`fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round] ${className}`}>{ICONS[title] ?? CHECK}</svg>
 );
 
-/* The page's photo on an offset plate beside three benefit cards, each with its own icon */
-export default function Gains({ items, photo }) {
+/* Three people who gain, as frosted glass tiles in a staggered row. Fully static */
+/* light: a pale tint, for pages where the section would otherwise touch another coloured one */
+const LOOK = {
+  light: {
+    section: 'bg-[color-mix(in_oklab,var(--c)_9%,white)]',
+    glow: 'bg-[radial-gradient(70%_80%_at_0%_0%,rgba(255,255,255,.7),transparent_60%),radial-gradient(60%_70%_at_100%_100%,color-mix(in_oklab,var(--c)_12%,transparent),transparent_70%)]',
+    heading: 'text-ink',
+    tile: 'bg-white/80 shadow-[inset_0_1.5px_0_rgba(255,255,255,1),inset_0_0_0_1px_rgba(255,255,255,.8),0_24px_50px_-30px_rgba(8,54,71,.35)] ring-1 ring-line/60 backdrop-blur-sm',
+    mark: 'text-(--c)/[.08]',
+    badge: 'bg-(--c) text-white shadow-[0_12px_24px_-12px_color-mix(in_oklab,var(--c)_80%,transparent)]',
+    title: 'text-ink',
+    text: 'text-mute'
+  },
+  deep: {
+    section: 'bg-(--c) text-white',
+    glow: 'bg-[radial-gradient(70%_80%_at_0%_0%,rgba(255,255,255,.14),transparent_60%),radial-gradient(60%_70%_at_100%_100%,rgba(0,0,0,.14),transparent_70%)]',
+    heading: 'text-white',
+    tile: 'shadow-[inset_0_1.5px_0_rgba(255,255,255,.35),inset_0_0_0_1px_rgba(255,255,255,.14),inset_0_-30px_50px_-34px_rgba(255,255,255,.22),0_24px_50px_-30px_rgba(0,0,0,.45)] [background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04)_55%,rgba(255,255,255,.09))]',
+    mark: 'text-white/[.09]',
+    badge: 'bg-white text-(--c) shadow-[0_12px_24px_-12px_rgba(0,0,0,.5)]',
+    title: 'text-white',
+    text: 'text-white/80'
+  }
+};
+
+export default function Gains({ items, light = false }) {
+  const look = LOOK[light ? 'light' : 'deep'];
   return (
-    <section className="sheet section-y relative bg-[color-mix(in_oklab,var(--c)_7%,white)]">
-      <div aria-hidden="true" className="absolute -left-40 top-1/3 -z-10 size-[520px] rounded-full bg-(--c)/8 blur-3xl" />
+    <section className={`sheet relative isolate overflow-hidden py-[clamp(48px,5.5vw,80px)] ${look.section}`}>
+      <div aria-hidden="true" className={`absolute inset-0 -z-10 ${look.glow}`} />
       <div className="shell">
-        <h2 data-reveal className="max-w-[16ch]">What changes for you</h2>
-        <div className="mt-8 grid gap-x-[clamp(24px,3.5vw,56px)] gap-y-8 md:mt-10 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-        <div className="relative">
+        <h2 data-reveal className={`max-w-[16ch] ${look.heading}`}>What changes for you</h2>
 
-          {photo && (
-            <figure data-reveal style={{ '--d': '120ms' }} className="relative mb-4 mr-4 md:mb-5 md:mr-5 lg:h-[calc(100%-20px)]">
-              <div aria-hidden="true" className="absolute -bottom-4 -right-4 left-4 top-4 rounded-[26px] bg-(--c) md:-bottom-5 md:-right-5 md:left-5 md:top-5" />
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[26px] shadow-[var(--shadow-lift)] lg:aspect-auto lg:h-full">
-                <img src={`/img/${photo}.webp`} alt="" width="2400" height="1600" loading="lazy" className="absolute inset-0 size-full object-cover" />
-                <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--c)_70%,transparent),transparent_55%)]" />
-                {/* the three icons, as a quiet legend on the photo */}
-                <div aria-hidden="true" className="absolute bottom-4 left-4 flex gap-2 md:bottom-5 md:left-5">
-                  {items.map(([title]) => (
-                    <span key={title} className="grid size-11 place-items-center rounded-2xl bg-white/18 text-white ring-1 ring-inset ring-white/30 backdrop-blur-md">
-                      <Icon title={title} className="size-[22px]" />
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </figure>
-          )}
-        </div>
-
-        <dl className="grid content-start gap-3">
-          {items.map(([title, text], i) => {
-            const lead = i === 0;
-            return (
-              <div
-                key={title}
-                data-reveal
-                onPointerMove={follow}
-                style={{ '--d': `${i * 90}ms` }}
-                className={`group relative isolate flex items-center gap-4 overflow-hidden rounded-[22px] p-5 transition-[transform,box-shadow] duration-700 ease-spring hover:-translate-y-1 sm:gap-5 md:px-6 md:py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-500 hover:before:opacity-100 ${lead
-                  ? 'bg-(--c) text-white shadow-[var(--shadow-lift)] before:bg-[radial-gradient(380px_circle_at_var(--mx)_var(--my),rgba(255,255,255,.16),transparent_60%)]'
-                  : 'bg-white shadow-[var(--shadow-soft)] ring-1 ring-black/[0.04] hover:shadow-[var(--shadow-lift)] before:bg-[radial-gradient(360px_circle_at_var(--mx)_var(--my),color-mix(in_oklab,var(--c)_10%,transparent),transparent_65%)]'}`}
-              >
-                {/* large faded copy of the icon, tucked into the corner */}
-                <Icon title={title} className={`pointer-events-none absolute -bottom-6 -right-4 -z-10 size-24 transition-transform duration-[1.2s] ease-soft group-hover:-translate-y-2 group-hover:-rotate-6 ${lead ? 'text-white/10' : 'text-(--c)/[.07]'}`} />
-
-                <span className={`grid size-11 flex-none place-items-center rounded-xl transition-colors duration-500 md:size-12 ${lead ? 'bg-white/15 text-white ring-1 ring-inset ring-white/25' : 'bg-(--c)/10 text-(--c) group-hover:bg-(--c) group-hover:text-white'}`}>
-                  <Icon title={title} className="size-[22px] md:size-6" />
-                </span>
-                <div className="min-w-0 self-center">
-                  <dt className={`font-display text-[clamp(18px,1.5vw,21px)] font-extrabold leading-[1.08] tracking-[-0.03em] ${lead ? '' : 'text-ink'}`}>{title}</dt>
-                  <dd className={`mt-2 max-w-[30em] text-[15px] md:text-base ${lead ? 'text-white/85' : 'text-mute'}`}>{text}</dd>
-                  <span aria-hidden="true" className={`mt-3 block h-1 w-8 rounded-full transition-[width,background-color] duration-700 ease-spring group-hover:w-16 ${lead ? 'bg-orange' : 'bg-(--c)/30 group-hover:bg-orange'}`} />
-                </div>
-              </div>
-            );
-          })}
-        </dl>
-        </div>
+        <ul className="mt-8 grid gap-3 md:mt-10 lg:grid-cols-3 lg:items-start lg:gap-4 lg:pb-8">
+          {items.map(([title, text], i) => (
+            <li
+              key={title}
+              data-reveal
+              style={{ '--d': `${i * 100}ms` }}
+              className={`relative isolate min-h-[190px] overflow-hidden rounded-[26px] p-6 ${look.tile} md:p-7 ${i === 1 ? 'lg:translate-y-8' : ''}`}
+            >
+              <Icon title={title} className={`pointer-events-none absolute -bottom-6 -right-5 -z-10 size-36 ${look.mark}`} />
+              <span aria-hidden="true" className={`grid size-12 place-items-center rounded-2xl ${look.badge}`}>
+                <Icon title={title} className="size-6" />
+              </span>
+              <h3 className={`mt-6 text-[clamp(19px,1.7vw,23px)] ${look.title}`}>{title}</h3>
+              <p className={`mt-1.5 max-w-[22em] text-[15.5px] leading-[1.5] ${look.text}`}>{text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -46,7 +46,7 @@ function ScrollArea({ className, inner, stepKey, children }) {
 }
 
 const SIZES = {
-  phone: 'max-w-[292px] lg:max-w-none lg:flex-[0_0_276px]',
+  phone: 'max-w-[292px] lg:max-w-none lg:flex-[0_0_214px]',
   desk: 'max-w-[680px] lg:max-w-none lg:flex-[0_1_760px]',
   paper: 'max-w-[340px] lg:max-w-none lg:flex-[0_0_340px]'
 };
@@ -140,7 +140,7 @@ const TopBar = ({ menu, crowded }) => (
 
 /* Below desktop only the active device is shown. On desktop they stand side by side. */
 export default function Device({ ref, screen: [type, label, menu, look], blocks, active, crowded, animate, delay }) {
-  const dim = active ? '' : 'brightness-[.74] saturate-[.7]';
+  const dim = active ? 'drop-shadow-[0_0_44px_rgba(126,196,210,.28)]' : '';
   /* A phone screen with readings is drawn as the HealthOS SmartView page */
   const readings = blocks.find(b => b.type === 'stats');
   const smart = type === 'phone' && readings && look !== 'plain' ? { bad: readings.items.filter(i => i.tone === 'bad').length } : null;
@@ -150,16 +150,18 @@ export default function Device({ ref, screen: [type, label, menu, look], blocks,
   );
 
   return (
-    <div ref={ref} className={`mx-auto w-full transition-transform duration-500 ease-soft lg:mx-0 ${SIZES[type]} ${active ? '' : 'hidden scale-[.94] lg:block'}`}>
-      <p className={`mb-3 text-center font-display text-[14px] font-bold tracking-[0.02em] ${type === 'desk' ? 'sr-only' : ''} ${active ? '' : 'opacity-75'}`}>{label}</p>
+    <div ref={ref} className={`mx-auto w-full transition-transform duration-500 ease-soft lg:mx-0 ${SIZES[type]} ${active ? '' : 'hidden scale-[.96] lg:block'}`}>
+      <p className={`mb-2 flex items-center justify-center gap-2 text-center font-display text-[14px] font-bold tracking-[0.02em] transition-colors duration-500 ${type === 'desk' ? 'sr-only' : ''} ${active ? 'text-white' : 'text-white/60'}`}>
+        <i aria-hidden="true" className={`size-1.5 rounded-full bg-orange transition-opacity duration-500 ${active ? 'opacity-100' : 'opacity-0'}`} />{label}
+      </p>
 
       {type === 'phone' && (
         <div className={`relative transition-[filter] duration-700 ${dim}`}>
           <SideButtons />
           {/* titanium frame, black bezel, then the screen */}
-          <div className="rounded-[50px] bg-[linear-gradient(150deg,#4a5b63,#16262e_30%,#0b1a21_70%,#3a4b53)] p-[3px] shadow-[0_40px_70px_-24px_rgba(4,24,34,.6)]">
-            <div className="rounded-[47px] bg-black p-[8px]">
-              <div className="app-ui phone-ui relative flex h-[540px] flex-col overflow-hidden rounded-[39px] bg-[#EAF5F8] text-left text-[#0A2A35]">
+          <div className="rounded-[50px] lg:rounded-[40px] bg-[linear-gradient(150deg,#4a5b63,#16262e_30%,#0b1a21_70%,#3a4b53)] p-[3px] shadow-[0_40px_70px_-24px_rgba(4,24,34,.6)]">
+            <div className="rounded-[47px] bg-black p-[8px] lg:rounded-[37px] lg:p-[6px]">
+              <div className="app-ui phone-ui relative flex h-[540px] flex-col lg:h-[524px] lg:[zoom:.78] overflow-hidden rounded-[39px] bg-[#EAF5F8] text-left text-[#0A2A35]">
                 <div className="flex-none bg-white">
                   <StatusBar />
                   <div className="flex items-center px-3.5 pb-2.5 pt-0.5 shadow-[0_1px_0_rgba(20,103,125,.1)]"><img src="/img/logo.webp" alt="" width="1100" height="280" className="h-[19px] w-auto" /></div>
@@ -187,9 +189,9 @@ export default function Device({ ref, screen: [type, label, menu, look], blocks,
               <i className="size-3 rounded-full bg-white/35" />
               <i className="size-3 rounded-full bg-orange shadow-[0_0_0_3px_rgba(217,95,20,.25)]" />
             </span>
-            <span className="truncate font-display text-[15px] font-semibold text-white/90">{label}</span>
+            <span className={`flex items-center gap-2 truncate font-display text-[15px] font-semibold transition-colors duration-500 ${active ? 'text-white' : 'text-white/60'}`}>{label}</span>
           </div>
-          <div className={`app-ui desk-ui flex flex-col overflow-hidden rounded-[22px] bg-[#EAF5F8] text-left text-[#0A2A35] shadow-[0_1px_0_rgba(255,255,255,.6)] ${crowded ? 'h-[500px] lg:h-[480px]' : 'h-[440px] lg:h-[420px]'}`}>
+          <div className={`app-ui desk-ui flex flex-col overflow-hidden rounded-[22px] bg-[#EAF5F8] text-left text-[#0A2A35] shadow-[0_1px_0_rgba(255,255,255,.6)] ${crowded ? 'h-[500px] lg:h-[414px] lg:[zoom:.88]' : 'h-[440px] lg:h-[398px] lg:[zoom:.88]'}`}>
             <TopBar menu={menu} crowded={crowded} />
             <ScrollArea
               stepKey={stepKey}
@@ -201,7 +203,7 @@ export default function Device({ ref, screen: [type, label, menu, look], blocks,
       )}
 
       {type === 'paper' && (
-        <div className={`h-[480px] -rotate-[1.6deg] overflow-hidden rounded-[2px] bg-[#FBFAF5] px-6 py-[26px] text-left text-ink shadow-[0_40px_70px_-24px_rgba(4,24,34,.6)] transition-[filter] duration-700 ${dim}`}>
+        <div className={`h-[480px] lg:h-[420px] -rotate-[1.6deg] overflow-hidden rounded-[2px] bg-[#FBFAF5] px-6 py-[26px] text-left text-ink shadow-[0_40px_70px_-24px_rgba(4,24,34,.6)] transition-[filter] duration-700 ${dim}`}>
           {content}
         </div>
       )}
