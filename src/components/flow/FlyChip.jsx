@@ -20,7 +20,7 @@ export default function FlyChip({ text, from, getTarget, onDone }) {
   }, []);
 
   return (
-    <div ref={chip} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-[5] whitespace-nowrap rounded-lg border-l-[6px] border-orange bg-white px-5 py-3.5 font-display text-base font-extrabold text-ink shadow-[0_12px_30px_rgba(4,24,34,.4)]">
+    <div ref={chip} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-[5] whitespace-nowrap rounded-full border-l-0 bg-white px-5 py-3 ring-2 ring-orange font-display text-base font-extrabold text-ink shadow-[0_12px_30px_rgba(4,24,34,.4)]">
       {text}
     </div>
   );

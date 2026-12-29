@@ -149,7 +149,7 @@ export const FLOWS = {
     ]
   },
   company: {
-    screens: [['phone', 'Employee’s phone'], ['desk', 'HR dashboard', 'Overview,Programme,Pilot']],
+    screens: [['phone', 'Employee’s phone', '', 'plain'], ['desk', 'Workforce Insights', 'Overview,Programme']],
     steps: [
       { on: 0, go: 'See what HR sees', say: 'The employee sees everything about their own health, and what to do next.',
         s: [

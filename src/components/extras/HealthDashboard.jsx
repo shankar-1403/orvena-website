@@ -23,7 +23,7 @@ export default function HealthDashboard({ company, report, year }) {
         {totals.map(([n, label]) => (
           <div key={label} className="flex flex-col-reverse justify-end border-line px-3 py-4 not-first:border-l sm:px-5 md:px-7 md:py-5">
             <dt className="text-sm leading-snug text-mute md:text-base">{label}</dt>
-            <dd className="font-display text-[clamp(26px,3.6vw,46px)] font-extrabold leading-tight tabular-nums">{n}</dd>
+            <dd className="font-display text-[clamp(24px,2.8vw,36px)] font-extrabold leading-tight tabular-nums">{n}</dd>
           </div>
         ))}
       </dl>
@@ -50,7 +50,7 @@ export default function HealthDashboard({ company, report, year }) {
           </div>
         </div>
         <div aria-live="polite" className="bg-mist p-5 md:p-7">
-          <h4 className="font-display text-[clamp(22px,2.2vw,28px)] font-extrabold leading-tight tracking-[-0.015em]">{finding.name}</h4>
+          <h4 className="font-display text-[clamp(20px,1.8vw,24px)] font-extrabold leading-tight tracking-[-0.015em]">{finding.name}</h4>
           <p className="mt-2 font-semibold">{finding.people.toLocaleString('en-IN')} of the {checked.toLocaleString('en-IN')} people checked</p>
           <p className="mt-3">{finding.text}</p>
           <p className="mt-5 font-bold">What the plan does in {MONTHS[month]}</p>

@@ -2,87 +2,194 @@ import Speedometer from './Speedometer.jsx';
 
 /* The pieces drawn inside a demo screen. Data comes from data/flows.js. */
 const VALUE_TONE = { ok: 'text-ok', bad: 'text-bad', warm: 'text-warm', hot: 'text-warm' };
-const TELL_TONE = { ok: 'bg-[#DDF1E8] text-[#145A42]', bad: 'bg-[#FBE3E1] text-[#8E1B1B]', warm: 'bg-[#FFEFE2] text-[#8A3803]' };
+const TELL_TONE = { ok: 'border-[#BFE6CF] bg-[#E9F7EF] text-[#1E6B45]', bad: 'border-[#F3C4C9] bg-[#FDEDEE] text-[#9B1C2C]', warm: 'border-[#F6D2B4] bg-[#FFF3E8] text-[#8A3803]' };
 
-function Stat({ name, now, was, points, tone }) {
-  const lo = Math.min(...points), hi = Math.max(...points);
-  const xy = points.map((p, i) => [4 + (i * 92) / (points.length - 1), 27 - ((p - lo) / (hi - lo || 1)) * 22]);
-  const [x, y] = xy.at(-1);
+/* A reading drawn as a SmartView Trend Heatmap row: previous, latest and change, tinted by range */
+const HEAT = {
+  bad: { tile: 'bg-[#FDEEF0] text-[#A12230]', status: 'High' },
+  ok: { tile: 'bg-[#E7F3F1] text-[#0E5A4E]', status: 'In range' }
+};
+const first = v => parseFloat(String(v));
+const Label = ({ children }) => <span className="mb-1 block text-[8.5px] font-bold uppercase tracking-[0.1em] text-[#4E6A75]">{children}</span>;
+function Stat({ name, now, was, tone }) {
+  const t = HEAT[tone === 'bad' ? 'bad' : 'ok'];
+  const change = ((first(now) - first(was)) / first(was)) * 100;
+  const up = change >= 0;
   return (
-    <div className={`rounded-lg border border-line pb-1.5 pl-[9px] pr-[7px] pt-2 ${tone === 'bad' ? '[--s:var(--color-bad)]' : '[--s:var(--color-ok)]'}`}>
-      <span className="block whitespace-nowrap text-[13px] text-mute">{name}</span>
-      <b className="mr-0.5 whitespace-nowrap font-display text-[21px] font-extrabold leading-tight text-(--s)">{now}</b>{" "}
-      <small className="whitespace-nowrap text-[13px] text-mute">was {was}</small>
-      <svg viewBox="0 0 100 32" aria-hidden="true" className="mt-0.5 block h-[26px] w-full">
-        <polyline points={xy.map(p => p.join()).join(' ')} vectorEffect="non-scaling-stroke" className="fill-none stroke-(--s) stroke-[2.4] [stroke-linejoin:round]" />
-        <circle cx={x} cy={y} r="3.4" className="fill-(--s)" />
-      </svg>
+    <div className="border-t border-[#14677D]/10 pt-2 first:border-0 first:pt-0">
+      <b className="block text-[13px] font-extrabold tracking-[-0.02em] text-[#0A2A35]">{name}</b>
+      <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center">
+        <div>
+          <Label>Previous</Label>
+          <div className="flex h-[38px] items-center justify-center rounded-xl bg-[#F2F8FA] px-1 text-[#0A2A35]">
+            <b className="text-[15px] font-extrabold leading-none tracking-[-0.02em]">{was}</b>
+          </div>
+        </div>
+        <div>
+          <Label>Latest</Label>
+          <div className={`flex h-[38px] flex-col items-center justify-center rounded-xl px-1 ${t.tile}`}>
+            <b className="text-[15px] font-extrabold leading-none tracking-[-0.02em]">{now}</b>
+            <span className="mt-0.5 text-[8.5px] font-bold leading-none">{t.status}</span>
+          </div>
+        </div>
+        <div>
+          <Label>Change</Label>
+          <div className={`flex h-[38px] items-center justify-center gap-1 rounded-xl px-1 ${t.tile}`}>
+            <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 flex-none fill-current">{up ? <path d="M6 2 11 10H1Z" /> : <path d="M6 10 1 2h10Z" />}</svg>
+            <b className="text-[11.5px] font-extrabold leading-none tabular-nums">{up ? '+' : '−'}{Math.abs(change).toFixed(1)}%</b>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* Glossy ball with a simple expression */
-const FACES = {
-  happy: { ball: 'bg-[radial-gradient(circle_at_35%_25%,#C9F5F0,#6FD3CC_45%,#35A9A4)]', mouth: 'M20 37q12 16 24 0', eyes: 'M18 24q4 4 8 0M38 24q4 4 8 0' },
-  neutral: { ball: 'bg-[radial-gradient(circle_at_35%_25%,#FFF0D2,#F2CB8C_45%,#D99A48)]', mouth: 'M21 42h22', eyes: 'M22 25v2M42 25v2' },
-  sad: { ball: 'bg-[radial-gradient(circle_at_35%_25%,#FFA3A8,#EC4A5C_45%,#BC1F38)]', mouth: 'M20 46q12-13 24 0', eyes: 'M22 28v2M42 28v2M17 23l8-4M47 23l-8-4' }
+/* HealthOS SmartView pieces, used when a phone screen shows readings */
+const CARD = 'rounded-2xl border border-[#14677D]/10 bg-white shadow-[0_1px_2px_rgba(10,42,53,.05),0_10px_24px_-18px_rgba(20,103,125,.35)]';
+const Glyph = ({ d, className = 'size-3' }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className={`flex-none fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round] ${className}`}><path d={d} /></svg>
+);
+const METRIC = {
+  bad: { chip: 'border-[#F4C9CE] bg-[#FDEEF0] text-[#C42B3B]', pill: 'bg-[#FDEEF0] text-[#A12230]', ring: 'border-[#C42B3B]', delta: 'text-[#A12230]', status: 'High', at: '86%' },
+  ok: { chip: 'border-[#BFE3D6] bg-[#E7F3F1] text-[#0E5A4E]', pill: 'bg-[#E7F3F1] text-[#0E5A4E]', ring: 'border-[#14677D]', delta: 'text-[#0E5A4E]', status: 'Normal', at: '48%' }
 };
-
-function Face({ mood }) {
-  const { ball, mouth, eyes } = FACES[mood];
+function Metric({ name, now, was, tone }) {
+  const m = METRIC[tone === 'bad' ? 'bad' : 'ok'];
+  const diff = first(now) - first(was);
+  const up = diff >= 0;
+  const step = Math.abs(diff);
   return (
-    <span className={`block size-14 flex-none min-[360px]:size-[72px] rounded-full shadow-[inset_-4px_-6px_12px_rgba(6,41,58,.18)] sm:size-20 ${ball}`}>
-      <svg viewBox="0 0 64 64" aria-hidden="true" className="size-full fill-none stroke-[#0B1E27] stroke-[3.6] [stroke-linecap:round] [stroke-linejoin:round]">
-        <path d={mouth} />
-        <path d={eyes} />
-      </svg>
-    </span>
+    <div className={`${CARD} p-2.5`}>
+      <div className="flex items-center justify-between gap-1">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span aria-hidden="true" className={`grid size-[22px] flex-none place-items-center rounded-[8px] border ${m.chip}`}><Glyph d="M3 17l6-6 4 4 8-8M15 7h6v6" /></span>
+          <span className="text-[11px] font-bold leading-tight text-[#4E6A75]">{name}</span>
+        </span>
+        <span aria-hidden="true" className="grid size-5 flex-none place-items-center rounded-full text-[#14677D] ring-1 ring-[#14677D]/25"><Glyph d="M4 20h4L19 9l-4-4L4 16Z" className="size-2.5" /></span>
+      </div>
+      <b className="mt-1.5 block text-[20px] font-extrabold leading-none tracking-[-0.03em] text-[#0A2A35]">{now}</b>
+      <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold ${m.pill}`}>{m.status}</span>
+      <div aria-hidden="true" className="relative mt-2 h-1.5 rounded-full bg-[#E3ECEF]">
+        <i className="absolute inset-y-0 left-[22%] w-[34%] bg-[#8FD3A8]" />
+        <i className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] bg-white ${m.ring}`} style={{ left: m.at }} />
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-1 text-[9.5px]">
+        <span className="font-medium text-[#4E6A75]">was {was}</span>
+        <b className={`flex items-center gap-0.5 font-extrabold ${m.delta}`}>
+          <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2 fill-current">{up ? <path d="M6 2 11 10H1Z" /> : <path d="M6 10 1 2h10Z" />}</svg>
+          {Number.isInteger(step) ? step : step.toFixed(1)}
+        </b>
+      </div>
+    </div>
   );
 }
+function Profile({ title, note, bad }) {
+  return (
+    <div className="mx-0.5 rounded-[20px] bg-[linear-gradient(to_bottom_right,#1B7A93,#14677D,#0F4A5C)] p-3 text-white shadow-[0_18px_40px_-18px_rgba(20,103,125,.45)]">
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden="true" className="relative grid size-10 flex-none place-items-center rounded-full bg-[#0F4A5C] ring-2 ring-white/25">
+          <Glyph d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" className="size-[18px]" />
+          <i className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#5BD08A] ring-2 ring-[#14677D]" />
+        </span>
+        <div className="min-w-0">
+          <b className="block text-[16px] font-extrabold leading-tight tracking-[-0.02em]">{title}</b>
+          {note && <span className="mt-1 inline-block rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white/90 ring-1 ring-white/20">{note}</span>}
+        </div>
+      </div>
+      <p className="mt-2.5 text-[10.5px] font-medium text-white/85">Health action center <span aria-hidden="true">•</span> {bad} {bad === 1 ? 'metric requires' : 'metrics require'} attention</p>
+      <div aria-hidden="true" className="mt-1.5 grid grid-cols-3 gap-1.5"><i className="h-1 rounded-full bg-[#E8707D]" /><i className="h-1 rounded-full bg-[#F2C46B]" /><i className="h-1 rounded-full bg-[#0F4A5C]" /></div>
+      <div aria-hidden="true" className="mt-2.5 grid grid-cols-[1.3fr_1fr] gap-2 text-[11px] font-bold">
+        <span className="flex items-center justify-center gap-1 rounded-xl bg-[linear-gradient(to_right,#E0610A,#F08A3C)] py-1.5"><Glyph d="M4 7h16M4 12h16M4 17h16" />Insights</span>
+        <span className="flex items-center justify-center gap-1 rounded-xl bg-white py-1.5 text-[#0A2A35]"><Glyph d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />Share</span>
+      </div>
+    </div>
+  );
+}
+
+/* Colours for the risk groups on the HR dashboard */
+const MOOD = {
+  happy: { bar: 'bg-[#2E9E72]', dot: 'bg-[#2E9E72]', text: 'text-[#1B7355]' },
+  neutral: { bar: 'bg-[#E3A33B]', dot: 'bg-[#E3A33B]', text: 'text-[#9A6410]' },
+  sad: { bar: 'bg-[#D6455A]', dot: 'bg-[#D6455A]', text: 'text-[#B42335]' }
+};
 
 const BLOCKS = {
   speedometer: Speedometer,
-  head: ({ title, note }) => (
-    <div className="flex items-baseline justify-between gap-2.5 px-4 pb-3 pt-4">
-      <strong className="font-display text-xl font-extrabold leading-tight tracking-[-0.02em]">{title}</strong>
-      <span className="whitespace-nowrap text-[13px] text-mute">{note}</span>
+  head: ({ title, note, smart }) => smart ? <Profile title={title} note={note} bad={smart.bad} /> : (
+    <div className="flex items-center justify-between gap-2.5 px-3.5 pb-2.5 pt-3.5 in-[.phone-ui]:mb-2 in-[.phone-ui]:bg-[linear-gradient(to_bottom_right,#1B7A93,#14677D,#0F4A5C)] in-[.phone-ui]:pb-3.5 in-[.phone-ui]:pt-4">
+      <strong className="flex items-center gap-2.5 text-[16px] font-extrabold leading-tight tracking-[-0.01em] text-[#0A2A35] in-[.phone-ui]:text-[18px] in-[.phone-ui]:text-white">
+        <span aria-hidden="true" className="hidden size-7 flex-none place-items-center rounded-full bg-[#0F4A5C] text-white in-[.desk-ui]:grid">
+          <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
+        </span>
+        {title}
+      </strong>
+      {note && <span className="whitespace-nowrap rounded-full bg-[#14677D]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#14677D] in-[.phone-ui]:bg-white/15 in-[.phone-ui]:text-white/90 in-[.phone-ui]:ring-1 in-[.phone-ui]:ring-white/20">{note}</span>}
     </div>
   ),
-  row: ({ label, value, tone }) => (
-    <div className={`flex min-h-12 items-center justify-between gap-3 border-t border-line px-4 py-[11px] text-[15px] leading-[1.3] ${tone === 'hot' ? 'bg-[#FFEFE2] shadow-[inset_4px_0_0_var(--color-orange)]' : ''}`}>
+  row: ({ label, value, tone, smart }) => (
+    <div className={`${smart ? `${CARD} mx-0.5 overflow-hidden !border-[#14677D]/10` : 'border-t'} flex min-h-11 items-center justify-between gap-3 border-[#14677D]/10 px-3.5 py-2.5 text-[13.5px] font-medium leading-[1.3] text-[#0A2A35] ${tone === 'hot' ? 'bg-[#FFF2E8] shadow-[inset_3px_0_0_var(--color-orange)] motion-safe:animate-glow' : ''}`}>
       <span>{label}</span>
       <b className={`min-w-min text-right ${VALUE_TONE[tone] ?? ''}`}>{value}</b>
     </div>
   ),
-  tell: ({ text, tone }) => (
-    <div className={`mx-3.5 mb-3 mt-1 rounded-lg px-3.5 py-3 text-[15px] font-semibold leading-[1.35] ${TELL_TONE[tone] ?? 'bg-mist'}`}>{text}</div>
+  tell: ({ text, tone, smart }) => smart ? (
+    <div className={`${CARD} mx-0.5 border-l-[3px] px-3 py-2 ${tone === 'bad' ? '!border-l-[#C42B3B]' : '!border-l-[#14677D]'}`}>
+      <span className={`flex items-center gap-1.5 text-[12.5px] font-extrabold leading-snug ${tone === 'bad' ? 'text-[#A12230]' : 'text-[#0A2A35]'}`}>
+        <Glyph d={tone === 'bad' ? 'M12 3 2.5 20h19ZM12 10v4M12 17v.5' : 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8v.5'} className="size-3.5" />{text}
+      </span>
+    </div>
+  ) : (
+    <div className={`mx-3 mb-2.5 mt-1 flex items-start gap-2 rounded-2xl border px-3 py-2.5 text-[13px] font-semibold leading-[1.35] ${TELL_TONE[tone] ?? 'border-[#14677D]/20 bg-[#14677D]/[0.07] text-[#0F4A5C]'}`}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-px size-4 flex-none fill-none stroke-current stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round]">
+        {tone === 'ok' ? <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16 10" /></> : tone === 'bad' || tone === 'warm' ? <><path d="M12 3 2.5 20h19Z" /><path d="M12 10v4M12 17v.5" /></> : <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.5" /></>}
+      </svg>
+      <span>{text}</span>
+    </div>
   ),
-  button: ({ text }) => (
-    <div className="m-3.5 rounded-lg bg-navy p-[13px] text-center text-[15px] font-bold text-white">{text}</div>
+  button: ({ text, smart }) => (
+    <div className={`relative ${smart ? 'mx-0.5 my-0' : 'mx-3 my-3'} rounded-2xl bg-[linear-gradient(to_right,#E0610A,#F08A3C)] px-5 py-3 text-center text-[14px] font-bold text-white shadow-[0_18px_40px_-18px_rgba(20,103,125,.45)] motion-safe:animate-[btn-glow_2.4s_ease-in-out_1s_infinite]`}>
+      {text}
+    </div>
   ),
-  stats: ({ items }) => (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2 px-3.5 pb-3">
+  stats: ({ items, smart }) => smart ? (
+    <div className="mx-0.5 grid grid-cols-2 gap-2">
+      {items.map(item => <Metric key={item.name} {...item} />)}
+    </div>
+  ) : (
+    <div className="grid gap-2 px-3 pb-3 in-[.desk-ui]:grid-cols-2 in-[.desk-ui]:gap-x-4 in-[.desk-ui]:[&>*]:border-0 in-[.desk-ui]:[&>*]:pt-0">
       {items.map(item => <Stat key={item.name} {...item} />)}
     </div>
   ),
   progress: ({ percent }) => (
     <div className="mx-4 mb-3.5 h-2 rounded bg-line">
-      <div className="h-full rounded bg-orange" style={{ width: `${percent}%` }} />
+      <div className="h-full origin-left rounded bg-orange motion-safe:animate-growx" style={{ width: `${percent}%` }} />
     </div>
   ),
   moods: ({ items }) => (
-    <ul className="px-3 sm:px-4">
-      {items.map(([face, name, percent, text]) => (
-        <li key={name} className="flex items-center gap-3 sm:gap-5">
-          <Face mood={face} />
-          <div className="flex-1">
-            <b className="block font-display text-lg font-extrabold leading-tight tracking-[-0.02em] text-navy sm:text-[22px]">{name}</b>
-            <span className="mt-0.5 block text-[13px] leading-[1.3] text-teal sm:text-sm">{text}</span>
-          </div>
-          <b className="font-display text-2xl font-extrabold tabular-nums tracking-[-0.03em] text-navy sm:text-[32px]">{percent}%</b>
-        </li>
-      ))}
-    </ul>
+    <div className="px-3.5">
+      {/* the whole team in one stacked bar */}
+      <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-full">
+        {items.map(([mood, name, percent]) => (
+          <span key={name} className={`h-full origin-left motion-safe:animate-growx ${MOOD[mood].bar}`} style={{ width: `${percent}%` }} />
+        ))}
+      </div>
+      <ul className="mt-3 grid gap-2">
+        {items.map(([mood, name, percent, text]) => (
+          <li key={name} className="rounded-xl bg-[#F6F9FA] px-3 py-2.5 ring-1 ring-inset ring-[#E8EEF0]">
+            <div className="flex items-baseline justify-between gap-3">
+              <b className="flex items-center gap-2 font-display text-[15px] font-extrabold leading-tight text-navy sm:text-base">
+                <i aria-hidden="true" className={`size-2.5 flex-none rounded-full ${MOOD[mood].dot}`} />{name}
+              </b>
+              <b className={`font-display text-lg font-extrabold tabular-nums leading-none tracking-[-0.02em] sm:text-xl ${MOOD[mood].text}`}>{percent}%</b>
+            </div>
+            <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E4EBEE]">
+              <div className={`h-full origin-left rounded-full motion-safe:animate-growx ${MOOD[mood].bar}`} style={{ width: `${percent}%` }} />
+            </div>
+            <span className="mt-1.5 block text-[12px] leading-[1.3] text-mute sm:text-[13px]">{text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   ),
   metrics: ({ items }) => (
     <dl className="mx-3 mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3 sm:mx-4">
@@ -118,7 +225,7 @@ const BLOCKS = {
   )
 };
 
-export default function ScreenBlock({ block }) {
+export default function ScreenBlock({ block, smart }) {
   const Block = BLOCKS[block.type];
-  return <Block {...block} />;
+  return <Block {...block} smart={smart} />;
 }

@@ -8,7 +8,7 @@ export default function NotFound() {
     <main id="main" className="section-y">
       <div className="shell">
         <h1>We could not find that page.</h1>
-        <p className="mt-4 text-[17px] text-mute md:text-[19px]">Pick a page from the menu, or start from the home page.</p>
+        <p className="mt-4 text-[17px] text-mute md:text-[18px]">Pick a page from the menu, or start from the home page.</p>
         <Button to="/" className="mt-8">Go to the home page</Button>
       </div>
     </main>

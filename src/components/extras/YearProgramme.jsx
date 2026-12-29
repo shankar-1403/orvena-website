@@ -53,7 +53,7 @@ export default function YearProgramme({ onSize }) {
     <section className="section-y">
       <div className="shell">
         <h2 className="max-w-[22ch]">A new perk every month. Help on any day of the year.</h2>
-        <p className="mt-4 max-w-[38em] text-[17px] text-mute md:text-[19px]">The year starts with a health check-up in January. Its results show what your people need, and the rest of the year is planned around them. Try it with a company like yours.</p>
+        <p className="mt-4 max-w-[38em] text-[17px] text-mute md:text-[18px]">The year starts with a health check-up in January. Its results show what your people need, and the rest of the year is planned around them. Try it with a company like yours.</p>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:max-w-[760px]">
           <label className="font-bold">
@@ -78,8 +78,8 @@ export default function YearProgramme({ onSize }) {
         </div>
 
         {open && <div className="mt-14">
-        <h3 ref={plan} tabIndex={-1} className="scroll-mt-32 text-[clamp(26px,3vw,40px)] outline-none lg:scroll-mt-24">Your year, planned from the check-up</h3>
-        <p className="mt-3 max-w-[44em] text-[17px] text-mute md:text-[19px]">{findings(report)} {company.text}</p>
+        <h3 ref={plan} tabIndex={-1} className="scroll-mt-32 text-[clamp(22px,2.4vw,32px)] outline-none lg:scroll-mt-24">Your year, planned from the check-up</h3>
+        <p className="mt-3 max-w-[44em] text-[17px] text-mute md:text-[18px]">{findings(report)} {company.text}</p>
 
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2 font-semibold">
           {LEGEND.map(([perk, label]) => <span key={label} className="flex items-center gap-2.5"><i className={`size-4 rounded-sm ${colour(perk)}`} />{label}</span>)}
@@ -111,7 +111,7 @@ export default function YearProgramme({ onSize }) {
 
         <div className="mt-6 rounded-xl bg-mist p-5 md:p-7">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <h3 className="text-[clamp(22px,2.4vw,30px)]">{MONTHS[active]}: {perks[0]}</h3>
+            <h3 className="text-[clamp(20px,1.9vw,24px)]">{MONTHS[active]}: {perks[0]}</h3>
             <div className="flex gap-2.5">
               <button type="button" disabled={active === 0} onClick={() => setActive(active - 1)} className={stepClass}>Previous</button>
               <button type="button" disabled={active === 11} onClick={() => setActive(active + 1)} className={stepClass}>Next month</button>
@@ -135,7 +135,7 @@ export default function YearProgramme({ onSize }) {
 
         </div>}
 
-        <h3 className="mt-14 text-[clamp(22px,2.4vw,30px)]">Open all year, whenever someone needs it</h3>
+        <h3 className="mt-14 text-[clamp(20px,1.9vw,24px)]">Open all year, whenever someone needs it</h3>
         <ul className="mt-4 grid gap-1.5">
           {ALL_YEAR.map(([name, text]) => (
             <li key={name} className="flex flex-wrap items-center gap-x-5 rounded-lg bg-navy px-5 py-3 text-white">

@@ -5,23 +5,65 @@ import { contactLink } from '../lib/contact.js';
 import { canSave, saveEnquiry } from '../lib/enquiries.js';
 
 const SIZES = ['Up to 50', '51 to 200', '201 to 500', '501 to 1,000', 'More than 1,000'];
-const FILLED = { pattern: '.*\\S.*', title: 'Please fill in this field', required: true }; // spaces alone do not count
-const FIELDS = [
-  { name: 'name', label: 'Your name', autoComplete: 'name', ...FILLED },
-  { name: 'designation', label: 'Designation', autoComplete: 'organization-title', ...FILLED },
-  { name: 'company', label: 'Company', autoComplete: 'organization', ...FILLED },
-  { name: 'email', label: 'Work email', type: 'email', autoComplete: 'email', required: true },
-  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', pattern: '[0-9+\\-\\s\\(\\)]{8,20}', title: 'Use digits only, for example 98123 45678', required: true },
-  { name: 'size', label: 'Number of employees', options: SIZES, required: true },
-  { name: 'city', label: 'City', autoComplete: 'address-level2' }
-];
-const inputClass = 'mt-1.5 block min-h-13 w-full rounded-lg border-2 border-mute bg-white px-4 py-2.5 text-[17px] text-ink';
 
+/* What each field accepts. check() returns an error message, or nothing when the value is fine. */
+const LETTERS = /^[\p{L}][\p{L}\s.'’-]*$/u;
+const digits = v => v.replace(/\D/g, '');
+const FIELDS = [
+  {
+    name: 'name', label: 'Your name', autoComplete: 'name', required: true, clean: v => v.replace(/[0-9]/g, ''),
+    check: v => !v ? 'Enter your name.' : v.length < 2 ? 'Enter your full name.' : !LETTERS.test(v) ? 'Use letters only, no numbers or symbols.' : ''
+  },
+  {
+    name: 'designation', label: 'Designation', autoComplete: 'organization-title', required: true,
+    check: v => !v ? 'Enter your designation.' : v.length < 2 ? 'Enter your full designation.' : !/^[\p{L}][\p{L}\s.,&/()'’-]*$/u.test(v) ? 'Use letters only, for example HR Manager.' : ''
+  },
+  {
+    name: 'company', label: 'Company', autoComplete: 'organization', required: true,
+    check: v => !v ? 'Enter your company name.' : v.length < 2 ? 'Enter the full company name.' : !/\p{L}/u.test(v) ? 'Enter a valid company name.' : ''
+  },
+  {
+    name: 'email', label: 'Work email', type: 'email', autoComplete: 'email', inputMode: 'email', required: true, clean: v => v.replace(/\s/g, ''),
+    check: v => !v ? 'Enter your work email.' : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? 'Enter a valid email, for example name@company.com.' : ''
+  },
+  {
+    name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', inputMode: 'tel', required: true, clean: v => v.replace(/[^\d+\s-]/g, ''),
+    check: v => {
+      if (!v) return 'Enter your phone number.';
+      const d = digits(v).replace(/^(91|0)(?=\d{10}$)/, '');
+      return /^[6-9]\d{9}$/.test(d) ? '' : 'Enter a valid 10-digit mobile number, for example 98123 45678.';
+    }
+  },
+  { name: 'size', label: 'Number of employees', options: SIZES, required: true, check: v => (v ? '' : 'Choose the number of employees.') },
+  {
+    name: 'city', label: 'City', autoComplete: 'address-level2', clean: v => v.replace(/[0-9]/g, ''),
+    check: v => (v && !LETTERS.test(v) ? 'Use letters only for the city.' : '')
+  }
+];
+const MAX_MESSAGE = 800;
+
+/* A small line icon inside each field */
+const FIELD_ICONS = {
+  name: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0',
+  designation: 'M4 8h16v11H4zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16',
+  company: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M8 8h3M8 12h3M8 16h3M3 21h18',
+  email: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  phone: 'M6 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2Z',
+  size: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9v-1a6 6 0 0 1 12 0v1M16 4.5a3.5 3.5 0 0 1 0 6.5M21 20v-1a5 5 0 0 0-3.5-4.8',
+  city: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'
+};
+const FieldIcon = ({ name }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 fill-none stroke-[#4E6A75] stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round] transition-colors peer-focus:stroke-teal"><path d={FIELD_ICONS[name]} /></svg>
+);
+
+const fieldClass = (bad, good) => `peer block min-h-14 w-full rounded-2xl border bg-[#F4F7F8] px-4 py-3.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-mute/55 focus:bg-white ${bad
+  ? 'border-orange/70 bg-apricot/60 focus:shadow-[0_0_0_4px_rgba(217,95,20,.14)]'
+  : `${good ? 'border-teal/40' : 'border-line'} hover:border-mute/40 focus:border-teal focus:shadow-[0_0_0_4px_rgba(19,96,116,.14)]`}`;
 const linkClass = 'inline-flex min-h-12 items-center font-bold underline decoration-orange decoration-2 underline-offset-[7px]';
 
 const readForm = form => {
   const data = new FormData(form);
-  return Object.fromEntries([...FIELDS, { name: 'message' }].map(({ name }) => [name, data.get(name).trim()]));
+  return Object.fromEntries([...FIELDS, { name: 'message' }].map(({ name }) => [name, String(data.get(name) ?? '').trim()]));
 };
 
 /* The same details as text, for email or WhatsApp */
@@ -30,20 +72,59 @@ const writeMessage = enquiry => [...FIELDS, { name: 'message', label: 'Message' 
   .map(({ name, label }) => `${label}: ${enquiry[name]}`)
   .join('\n');
 
+const Tick = () => (
+  <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-teal">
+    <circle cx="10" cy="10" r="9" className="fill-teal/12" />
+    <path d="m6.2 10.3 2.5 2.4 5-5.2" className="fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" />
+  </svg>
+);
+const Alert = () => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-[3px] size-4 flex-none">
+    <circle cx="8" cy="8" r="7.2" className="fill-orange" />
+    <path d="M8 4.4v4.4M8 11.3v.2" className="fill-none stroke-white stroke-[1.8] [stroke-linecap:round]" />
+  </svg>
+);
+
 /* Saves to Firebase when it is set up. Otherwise it writes a message for the visitor to send themselves. */
 export default function EnquiryForm({ title, text }) {
   const [state, setState] = useState('idle'); // idle | sending | saved | failed | drafted
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [values, setValues] = useState({});
   const busy = useRef(false); // stops a double click from sending twice
   const app = CONTACT.whatsapp ? 'WhatsApp' : 'email';
   const link = contactLink('Wellness programme enquiry', message);
+
+  const checkOne = (field, value) => field.check?.(value.trim()) || '';
+  const onChange = field => event => {
+    const raw = event.target.value;
+    const value = field.clean ? field.clean(raw) : raw;
+    if (value !== raw) event.target.value = value;
+    setValues(v => ({ ...v, [field.name]: value }));
+    if (touched[field.name]) setErrors(e => ({ ...e, [field.name]: checkOne(field, value) }));
+  };
+  const onBlur = field => event => {
+    setTouched(t => ({ ...t, [field.name]: true }));
+    setErrors(e => ({ ...e, [field.name]: checkOne(field, event.target.value) }));
+  };
 
   const submit = async event => {
     event.preventDefault();
     if (busy.current) return;
     const form = event.currentTarget;
     const enquiry = readForm(form);
+
+    const found = Object.fromEntries(FIELDS.map(f => [f.name, checkOne(f, enquiry[f.name])]));
+    setErrors(found);
+    setTouched(Object.fromEntries(FIELDS.map(f => [f.name, true])));
+    const first = FIELDS.find(f => found[f.name]);
+    if (first) {
+      form.elements[first.name]?.focus();
+      return;
+    }
+
     const written = writeMessage(enquiry);
     setMessage(written);
     setCopied(false);
@@ -57,6 +138,9 @@ export default function EnquiryForm({ title, text }) {
     try {
       await saveEnquiry(enquiry);
       form.reset();
+      setValues({});
+      setTouched({});
+      setErrors({});
       setState('saved');
     } catch (error) {
       console.error('Enquiry not saved:', error);
@@ -66,63 +150,120 @@ export default function EnquiryForm({ title, text }) {
     }
   };
   const copy = () => navigator.clipboard.writeText(message).then(() => setCopied(true), () => {});
+  const messageLength = (values.message ?? '').length;
 
   return (
-    <section id="enquiry" className="section-y bg-mist">
-      <div className="shell grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12 xl:gap-16">
-        <div>
-          <h2>{title}</h2>
-          <p className="mt-4 max-w-[32em] text-[17px] text-mute md:text-[19px]">{text}</p>
-        </div>
-        <form onSubmit={submit} className="grid gap-8">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {FIELDS.map(({ label, options, ...field }) => (
-              <label key={field.name} className="font-bold sm:last:odd:col-span-2">
-                {label}{!field.required && <span className="font-normal text-mute"> (optional)</span>}
-                {options ? (
-                  <select {...field} defaultValue="" className={`${inputClass} font-normal`}>
-                    <option value="" disabled>Choose one</option>
-                    {options.map(o => <option key={o}>{o}</option>)}
-                  </select>
-                ) : <input {...field} maxLength={120} className={`${inputClass} font-normal`} />}
+    <section id="enquiry" className="sheet section-y relative bg-mist">
+      <div className="shell">
+        <div data-reveal className="grid overflow-hidden rounded-[32px] bg-white shadow-[var(--shadow-lift)] ring-1 ring-line/70 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:rounded-[40px]">
+          {/* Left: the invitation, on the page's deep colour with its photo */}
+          <div className="relative isolate flex min-h-[320px] flex-col overflow-hidden bg-deep p-7 text-white sm:p-10 lg:p-12">
+            <img src="/img/corporate.webp" alt="" width="2400" height="1600" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover object-[50%_70%]" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,#083647_0%,rgba(8,54,71,.94)_38%,rgba(8,54,71,.55)_72%,rgba(8,54,71,.25)_100%),radial-gradient(60%_40%_at_0%_0%,rgba(19,96,116,.5),transparent_70%)]" />
+            <span aria-hidden="true" className="mb-6 h-1 w-12 rounded-full bg-orange" />
+            <h2 className="text-white">{title}</h2>
+            <p className="mt-5 max-w-[30em] text-[17px] leading-[1.65] text-pale md:text-[18px]">{text}</p>
+          </div>
+
+          {/* Right: the form */}
+          <form onSubmit={submit} noValidate className="grid gap-7 p-6 sm:p-10 lg:p-12">
+            <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+              {FIELDS.map(field => {
+                const { name, label, options, required, type = 'text', autoComplete, inputMode } = field;
+                const error = touched[name] && errors[name];
+                const good = touched[name] && !errors[name] && (values[name] ?? '').trim();
+                const id = `enquiry-${name}`;
+                return (
+                  <div key={name} className="sm:last:odd:col-span-2">
+                    <label htmlFor={id} className="mb-2 block text-[14px] font-semibold text-ink">
+                      {label}{!required && <span className="font-normal text-mute"> (optional)</span>}
+                    </label>
+                    <div className="relative">
+                      {options ? (
+                        <>
+                          <select
+                            id={id} name={name} required={required} defaultValue=""
+                            onChange={onChange(field)} onBlur={onBlur(field)}
+                            aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
+                            className={`${fieldClass(error, good)} cursor-pointer appearance-none pl-11 pr-12 invalid:text-mute/70`}
+                          >
+                            <option value="" disabled>Choose one</option>
+                            {options.map(o => <option key={o} className="text-ink">{o}</option>)}
+                          </select>
+                          <FieldIcon name={name} />
+                          <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 fill-none stroke-ink stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"><path d="m5.5 8 4.5 4.5L14.5 8" /></svg>
+                        </>
+                      ) : (
+                        <>
+                          <input
+                            id={id} name={name} type={type} autoComplete={autoComplete} inputMode={inputMode} required={required} maxLength={120}
+                            onChange={onChange(field)} onBlur={onBlur(field)}
+                            aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
+                            className={`${fieldClass(error, good)} pl-11 pr-12`}
+                          />
+                          <FieldIcon name={name} />
+                          {good && <Tick />}
+                        </>
+                      )}
+                    </div>
+                    {error && (
+                      <p id={`${id}-error`} className="mt-2 flex gap-2 text-sm font-medium leading-snug text-btn-dark">
+                        <Alert />{error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div>
+              <label htmlFor="enquiry-message" className="mb-2 flex items-baseline justify-between gap-4 text-[14px] font-semibold text-ink">
+                <span className="flex items-center gap-2"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 flex-none self-center fill-none stroke-[#4E6A75] stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l.9-4.4A8 8 0 1 1 20 12Z" /></svg><span>Anything else we should know? <span className="font-normal text-mute">(optional)</span></span></span>
+                <span aria-hidden="true" className="text-xs font-normal tabular-nums text-mute">{messageLength}/{MAX_MESSAGE}</span>
               </label>
-            ))}
-          </div>
-          <label className="font-bold">
-            Anything else we should know? <span className="font-normal text-mute">(optional)</span>
-            <textarea name="message" rows={4} maxLength={800} className={`${inputClass} font-normal`} />
-          </label>
-          <div>
-            <Button type="submit" aria-disabled={state === 'sending'} className="w-full aria-disabled:opacity-70 sm:w-auto">
-              {!canSave ? `Continue to ${app}` : state === 'sending' ? 'Sending…' : 'Send enquiry'}
-            </Button>
-            <p className="mt-3 text-sm text-mute">
-              {!canSave && `This opens ${app} with your details filled in. Press send there to reach us. `}
-              Please do not include anyone’s medical details.
-            </p>
-          </div>
-          <div role="status">
-            {state === 'saved' && (
-              <div className="rounded-lg bg-ok p-5 text-white md:p-6">
-                <b className="font-display text-xl font-bold">Thank you. We have your enquiry.</b>
-                <p className="mt-2">Our team will contact you using the details you gave.</p>
-              </div>
-            )}
-            {(state === 'failed' || state === 'drafted') && (
-              <div className="rounded-lg border-2 border-ink bg-white p-5 md:p-6">
-                <b className="font-display text-xl font-bold">{state === 'failed' ? 'Your enquiry was not sent' : `One more step: press send in ${app}`}</b>
-                <p className="mt-2">
-                  {state === 'failed' ? 'Check your internet connection and try again, or send your details to ' : `If ${app} did not open, copy your details and send them to `}
-                  <b className="wrap-anywhere">{CONTACT.email}</b>.
-                </p>
-                <div className="mt-2 flex flex-wrap gap-x-7">
-                  {state === 'failed' && <a href={link} className={linkClass}>Send by {app}</a>}
-                  <button type="button" onClick={copy} className={linkClass}>{copied ? 'Copied' : 'Copy my details'}</button>
+              <textarea
+                id="enquiry-message" name="message" rows={4} maxLength={MAX_MESSAGE}
+                onChange={e => setValues(v => ({ ...v, message: e.target.value }))}
+                className={`${fieldClass(false, false)} resize-none`}
+              />
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+              <Button type="submit" arrow aria-disabled={state === 'sending'} className="w-full flex-none aria-disabled:opacity-70 sm:w-auto">
+                {!canSave ? `Continue to ${app}` : state === 'sending' ? 'Sending…' : 'Send enquiry'}
+              </Button>
+              <p className="flex gap-2.5 text-sm leading-relaxed text-mute sm:max-w-[26em]">
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 size-4 flex-none fill-none stroke-teal stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]"><rect x="4" y="9" width="12" height="8.5" rx="2" /><path d="M6.8 9V6.6a3.2 3.2 0 0 1 6.4 0V9" /></svg>
+                <span>
+                  {!canSave && `This opens ${app} with your details filled in. Press send there to reach us. `}
+                  Please do not include anyone’s medical details.
+                </span>
+              </p>
+            </div>
+
+            <div role="status" className="empty:hidden">
+              {state === 'saved' && (
+                <div className="rounded-2xl bg-ok p-5 text-white md:p-6">
+                  <b className="font-display text-xl font-bold">Thank you. We have your enquiry.</b>
+                  <p className="mt-2">Our team will contact you using the details you gave.</p>
                 </div>
-              </div>
-            )}
-          </div>
-        </form>
+              )}
+              {(state === 'failed' || state === 'drafted') && (
+                <div className="rounded-2xl bg-apricot p-5 ring-1 ring-orange/30 md:p-6">
+                  <b className="font-display text-xl font-bold">{state === 'failed' ? 'Your enquiry was not sent' : `One more step: press send in ${app}`}</b>
+                  <p className="mt-2">
+                    {state === 'failed' ? 'Check your internet connection and try again, or send your details to ' : `If ${app} did not open, copy your details and send them to `}
+                    <b className="wrap-anywhere">{CONTACT.email}</b>.
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-x-7">
+                    {state === 'failed' && <a href={link} className={linkClass}>Send by {app}</a>}
+                    <button type="button" onClick={copy} className={linkClass}>{copied ? 'Copied' : 'Copy my details'}</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );

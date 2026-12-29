@@ -14,7 +14,7 @@ const at = (score, radius = R) => {
 export default function Speedometer({ label, score, note, change }) {
   return (
     <div className="mx-3.5 flex flex-col items-center gap-1.5 pt-1">
-      <svg viewBox="0 0 200 124" role="img" aria-label={`${label}: ${score} out of 100`} className="w-full max-w-[250px] flex-none sm:max-w-[360px] lg:max-w-[290px]">
+      <svg viewBox="0 0 200 124" role="img" aria-label={`${label}: ${score} out of 100`} className="w-full max-w-[250px] flex-none sm:max-w-[300px] lg:max-w-[250px]">
         {ZONES.map(zone => (
           <path key={zone.from} d={`M${at(zone.from + (zone.from ? 0.8 : 0))}A${R} ${R} 0 0 1 ${at(zone.to - (zone.to < 100 ? 0.8 : 0))}`} fill="none" stroke={zone.color} strokeWidth="20" />
         ))}
