@@ -16,6 +16,7 @@ const SCREEN = [
   { type: 'row', label: 'Diet plan', value: 'Dietitian' },
   { type: 'row', label: 'Follow-up visit', value: 'Booked', tone: 'ok' },
   { type: 'row', label: 'Chest X-ray', value: '2024' },
+  { type: 'row', label: 'Vaccines', value: 'Up to date', tone: 'ok' },
   { type: 'button', text: 'Share with doctor' }
 ];
 const CHECK = <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="m3.5 8.5 3 3 6-6.5" /></svg>;
@@ -36,9 +37,10 @@ export default function About() {
         </div>
 
         {/* the app itself, with what it does written beside it */}
-        <div data-reveal style={{ '--d': '120ms' }} className="relative isolate grid items-center gap-8 overflow-hidden rounded-[32px] bg-deep p-6 text-white sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:p-9 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)] lg:gap-7 lg:p-8 xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)] xl:gap-10 xl:p-10">
+        <div data-reveal style={{ '--d': '120ms' }} className="relative isolate grid items-center gap-8 overflow-hidden rounded-[32px] bg-deep p-6 text-white sm:grid-cols-[234px_minmax(0,1fr)] sm:p-9 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-7 lg:p-8 xl:grid-cols-[230px_minmax(0,1fr)] xl:gap-10 xl:p-10">
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_0%_0%,rgba(19,96,116,.75),transparent_70%),radial-gradient(50%_45%_at_100%_100%,rgba(217,95,20,.2),transparent_70%)]" />
-          <div className="mx-auto w-[min(100%,240px)]">
+          {/* the phone keeps its designed proportions: drawn at 292px and scaled as a whole below desktop */}
+          <div className="mx-auto w-[292px] [zoom:.8] lg:w-[230px] lg:[zoom:1] [&_.phone-ui]:!h-[575px] lg:[&_.phone-ui]:!h-[590px]">
             <Device screen={['phone', 'HealthOS']} blocks={SCREEN} active />
           </div>
           <ul className="grid gap-6">
