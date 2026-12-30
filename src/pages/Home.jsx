@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
+import About, { Purpose } from '../components/About.jsx';
 import Doors from '../components/Doors.jsx';
 import Films from '../components/Films.jsx';
 import { PATHS } from '../data/content.js';
@@ -17,6 +18,8 @@ export default function Home() {
   return (
     <main id="main">
       <Doors />
+      <About />
+      <Purpose />
       <Films />
     </main>
   );

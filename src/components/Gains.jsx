@@ -55,13 +55,13 @@ export default function Gains({ items, light = false }) {
       <div className="shell">
         <h2 data-reveal className={`max-w-[16ch] ${look.heading}`}>What changes for you</h2>
 
-        <ul className="mt-8 grid gap-3 md:mt-10 lg:grid-cols-3 lg:items-start lg:gap-4 lg:pb-8">
+        <ul className="mt-8 grid gap-3 md:mt-10 lg:grid-cols-3 lg:items-stretch lg:gap-4">
           {items.map(([title, text], i) => (
             <li
               key={title}
               data-reveal
               style={{ '--d': `${i * 100}ms` }}
-              className={`relative isolate min-h-[190px] overflow-hidden rounded-[26px] p-6 ${look.tile} md:p-7 ${i === 1 ? 'lg:translate-y-8' : ''}`}
+              className={`relative isolate min-h-[190px] overflow-hidden rounded-[26px] p-6 ${look.tile} md:p-7`}
             >
               <Icon title={title} className={`pointer-events-none absolute -bottom-6 -right-5 -z-10 size-36 ${look.mark}`} />
               <span aria-hidden="true" className={`grid size-12 place-items-center rounded-2xl ${look.badge}`}>

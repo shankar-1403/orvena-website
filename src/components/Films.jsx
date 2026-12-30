@@ -12,10 +12,7 @@ export default function Films() {
     <section className="sheet section-y relative mt-3 bg-midnight text-white">
       <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-1/2 bg-[linear-gradient(to_left,rgba(19,96,116,.45),transparent)]" />
       <div className="shell">
-        <div className="grid items-end gap-x-16 gap-y-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <h2 data-reveal className="max-w-[18ch]">One checkup, two very different days</h2>
-          <p data-reveal style={{ '--d': '100ms' }} className="max-w-[34em] text-[17px] leading-[1.65] text-pale md:text-[18px]">Two short videos of the same hospital visit, in Hinglish.</p>
-        </div>
+        <h2 data-reveal className="max-w-[18ch]">One checkup, two very different days</h2>
 
         <div className="relative mt-12 flex flex-col gap-10 md:mt-16 md:flex-row md:gap-4">
           {FILMS.map((film, i) => {

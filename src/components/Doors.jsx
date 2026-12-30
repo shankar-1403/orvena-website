@@ -20,7 +20,7 @@ const ICONS = {
   lab: <><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>,
   corporate: <><rect x="4" y="3" width="11" height="18" rx="1.5" /><path d="M15 9h4a1 1 0 0 1 1 1v11M8 7h3M8 11h3M8 15h3M3 21h18" /></>
 };
-const Icon = ({ id, className = '' }) => (
+export const Icon = ({ id, className = '' }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={`fill-none stroke-current stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round] ${className}`}>{ICONS[id]}</svg>
 );
 
