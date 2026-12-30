@@ -11,6 +11,17 @@ function split(text) {
   return { steps: steps.map(cap), note: note && cap(note.replace(/\.?$/, '.')) };
 }
 
+/* where the phone sits inside the 720 x 1280 app film, measured from its frames;
+   it is on screen from 7 s to 111.5 s (title cards before and after) */
+const PHONE_IN_FILM = { x: 128, y: 202, w: 464, h: 976, W: 720, H: 1280, from: 7, to: 111.5 };
+
+/* where the ClinicOS browser window sits inside the 1920 x 1080 ClinicOS film, and the seconds
+   it is on screen (measured from its frames); between them are title cards, shown whole */
+const WINDOW_IN_FILM = {
+  x: 191, y: 115, w: 1538, h: 902, W: 1920, H: 1080,
+  zoomed: [[20, 36], [48, 70.5], [81.5, 110], [115, 130.5], [138, 144.5]]
+};
+
 export default function VideoSection({ video }) {
   const { steps, note } = split(video.p);
   const tall = video.tall;
@@ -18,28 +29,27 @@ export default function VideoSection({ video }) {
     <section className="section-y">
       <div className="shell">
         <div data-reveal>
-          <div className={`grid items-center gap-x-14 gap-y-10 ${tall ? 'md:grid-cols-[minmax(0,340px)_minmax(0,30em)] md:justify-center lg:gap-x-24' : 'lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-x-16'}`}>
-            {/* the film, playing on the device it was made for */}
+          <div className={`grid items-center gap-x-14 gap-y-10 ${tall ? 'md:grid-cols-[minmax(0,310px)_minmax(0,30em)] md:justify-center lg:gap-x-24' : 'lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)] lg:gap-x-14'}`}>
+            {/* the film, cropped to the device it already shows */}
             {tall ? (
               <div className="grid place-items-center">
-                {/* phone: dark frame, side buttons, dynamic island over the film */}
-                <div className="relative w-full max-w-[330px]">
-                  <i aria-hidden="true" className="absolute -left-[3px] top-[18%] h-10 w-[3px] rounded-l-sm bg-[#1c2b31]" />
-                  <i aria-hidden="true" className="absolute -left-[3px] top-[28%] h-14 w-[3px] rounded-l-sm bg-[#1c2b31]" />
-                  <i aria-hidden="true" className="absolute -right-[3px] top-[24%] h-16 w-[3px] rounded-r-sm bg-[#1c2b31]" />
-                  <div className="relative rounded-[46px] bg-[#0b1a21] p-[9px] shadow-[0_40px_70px_-30px_rgba(8,54,71,.7),inset_0_0_0_1.5px_rgba(255,255,255,.12)]">
-                    <Player src={video.src} poster={video.poster} label={video.h} className="aspect-9/16 w-full rounded-[38px]" />
-                    <i aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[18px] h-[22px] w-[30%] -translate-x-1/2 rounded-full bg-black" />
-                  </div>
-                </div>
+                {/* the film already shows the phone: crop in on it so it becomes the phone on the page */}
+                <Player
+                  src={video.src}
+                  poster={video.poster}
+                  label={video.h}
+                  crop={PHONE_IN_FILM}
+                  className="w-[min(100%,300px,calc((100svh-150px)*0.475))] rounded-[9.5%/4.5%] shadow-[0_40px_70px_-30px_rgba(8,54,71,.7)]"
+                />
               </div>
             ) : (
               <div className="grid place-items-center">
-                {/* laptop: screen with camera, then the base */}
-                <div className="w-full max-w-[760px]">
+                {/* laptop: screen with camera, then the base. On the screen, the film is zoomed in on
+                    the ClinicOS window while it shows, and eases out to the whole frame for title cards */}
+                <div className="w-full max-w-[880px]">
                   <div className="relative mx-[5%] rounded-t-[18px] bg-[#0b1a21] px-[1.6%] pb-[2.4%] pt-[2.4%] shadow-[0_30px_60px_-30px_rgba(8,54,71,.6),inset_0_0_0_1.5px_rgba(255,255,255,.1)]">
                     <i aria-hidden="true" className="absolute left-1/2 top-[0.9%] size-1.5 -translate-x-1/2 rounded-full bg-[#2b3c43]" />
-                    <Player src={video.src} poster={video.poster} label={video.h} className="aspect-video rounded-[4px]" />
+                    <Player src={video.src} poster={video.poster} label={video.h} crop={WINDOW_IN_FILM} className="w-full rounded-[4px] bg-[#0E2F3D]" />
                   </div>
                   <div aria-hidden="true" className="relative h-3.5 rounded-b-[16px] rounded-t-[3px] bg-[linear-gradient(to_bottom,#e6ecee,#b9c4c8)] shadow-[0_14px_24px_-12px_rgba(8,54,71,.55)] md:h-4">
                     <i className="absolute left-1/2 top-0 h-1.5 w-[16%] -translate-x-1/2 rounded-b-lg bg-[#a7b3b8]" />

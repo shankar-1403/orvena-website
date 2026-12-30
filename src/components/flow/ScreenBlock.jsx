@@ -113,6 +113,13 @@ const MOOD = {
   sad: { bar: 'bg-[#D6455A]', dot: 'bg-[#D6455A]', text: 'text-[#B42335]' }
 };
 
+/* Colours for list statuses */
+const LIST_TONE = {
+  ok: { dot: 'bg-[#E7F3F1] text-[#0E5A4E]', pill: 'bg-[#E7F3F1] text-[#0E5A4E]' },
+  warm: { dot: 'bg-[#FFF4E5] text-[#9A5A0E]', pill: 'bg-[#FFF4E5] text-[#9A5A0E]' },
+  hot: { dot: 'bg-[#FFF2E8] text-[#C2540F]', pill: 'bg-[#FFF2E8] text-[#C2540F]' }
+};
+
 const BLOCKS = {
   speedometer: Speedometer,
   head: ({ title, note, smart }) => smart ? <Profile title={title} note={note} bad={smart.bad} /> : (
@@ -160,73 +167,81 @@ const BLOCKS = {
       {items.map(item => <Stat key={item.name} {...item} />)}
     </div>
   ),
-  /* A preview of content still to come: shapes only, no words */
-  ghost: ({ kind }) => kind === 'dashboard' ? (
-    <div aria-hidden="true" className="grid gap-2 px-3 pb-3">
+  /* A list that is already in use: each row has a title, a detail, a time and a status */
+  list: ({ items }) => (
+    <div className="grid gap-1.5 px-3 pb-3">
+      {items.map(([title, sub, when, tag, tone]) => (
+        <div key={title + when} className="flex items-center gap-2.5 rounded-xl bg-[#F2F8FA] px-2.5 py-2 ring-1 ring-inset ring-[#14677D]/10">
+          <span aria-hidden="true" className={`grid size-7 flex-none place-items-center rounded-full ${LIST_TONE[tone]?.dot ?? 'bg-[#14677D]/12 text-[#14677D]'}`}>
+            <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5M9 13h6M9 17h4" /></svg>
+          </span>
+          <span className="grid min-w-0 flex-1 gap-0.5">
+            <b className="truncate text-[12.5px] font-bold leading-tight text-[#0A2A35]">{title}</b>
+            <span className="truncate text-[11px] font-medium leading-tight text-[#4E6A75]">{sub}</span>
+          </span>
+          <span className="flex-none text-[11px] font-semibold text-[#4E6A75]">{when}</span>
+          <span className={`flex-none rounded-full px-2 py-0.5 text-[10.5px] font-bold ${LIST_TONE[tone]?.pill ?? 'bg-[#14677D]/10 text-[#14677D]'}`}>{tag}</span>
+        </div>
+      ))}
+    </div>
+  ),
+  /* A group dashboard: four totals, a month-by-month chart and the split by risk */
+  board: ({ tiles, chart, split }) => (
+    <div className="grid gap-2 px-3 pb-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {['#14677D', '#2E9E72', '#E3A33B', '#D6455A'].map((c, i) => (
-          <div key={i} className="rounded-xl bg-[#F2F8FA] p-2.5 ring-1 ring-inset ring-[#14677D]/10">
-            <span className="flex items-center gap-1.5">
-              <i className="size-5 rounded-full opacity-25" style={{ background: c }} />
-              <i className="h-1.5 w-10 rounded-full bg-[#14677D]/15" />
+        {tiles.map(([label, value, change], i) => (
+          <div key={label} className="rounded-xl bg-[#F2F8FA] p-2.5 ring-1 ring-inset ring-[#14677D]/10">
+            <span className="block truncate text-[11px] font-semibold text-[#4E6A75]">{label}</span>
+            <span className="mt-1 flex items-end justify-between gap-2">
+              <b className="text-[18px] font-extrabold leading-none text-[#0A2A35]">{value}</b>
+              <svg aria-hidden="true" viewBox="0 0 40 14" className="h-3.5 w-10 flex-none"><polyline points="0,11 8,8 16,9 24,5 32,6 40,2" fill="none" stroke={['#14677D', '#2E9E72', '#E3A33B', '#D6455A'][i]} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
-            <span className="mt-2 flex items-end justify-between gap-2">
-              <i className="h-4 w-9 rounded-md bg-[#14677D]/22" />
-              <svg viewBox="0 0 40 14" className="h-3.5 w-10 flex-none"><polyline points="0,11 8,8 16,9 24,5 32,6 40,2" fill="none" stroke={c} strokeOpacity=".45" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </span>
+            {change && <span className="mt-1 block text-[10.5px] font-bold text-[#1B7355]">{change}</span>}
           </div>
         ))}
       </div>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="rounded-xl bg-[#F2F8FA] p-3 ring-1 ring-inset ring-[#14677D]/10">
-          <i className="block h-1.5 w-20 rounded-full bg-[#14677D]/18" />
-          <div className="mt-3 flex h-24 items-end gap-1.5">
-            {[42, 55, 48, 62, 58, 70, 66, 74, 69, 80, 76, 84].map((h, i) => (
+          <span className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#0A2A35]">
+            {chart.title}
+            <span className="flex items-center gap-2 text-[10px] font-semibold text-[#4E6A75]">
+              <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#14677D]/55" />{chart.a}</span>
+              <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#F08A3C]/70" />{chart.b}</span>
+            </span>
+          </span>
+          <div className="mt-2.5 flex h-24 items-end gap-1.5">
+            {chart.values.map((h, i) => (
               <span key={i} className="flex flex-1 flex-col justify-end gap-0.5" style={{ height: `${h}%` }}>
-                <i className="flex-1 rounded-t-[4px] bg-[#14677D]/30" />
-                <i className="h-[30%] rounded-b-[2px] bg-[#F08A3C]/35" />
+                <i className="flex-1 rounded-t-[4px] bg-[#14677D]/55" />
+                <i className="h-[30%] rounded-b-[2px] bg-[#F08A3C]/70" />
               </span>
             ))}
           </div>
+          <div className="mt-1 flex gap-1.5 text-center text-[9.5px] font-semibold text-[#4E6A75]">
+            {chart.labels.map((m, i) => <span key={i} className="flex-1">{m}</span>)}
+          </div>
         </div>
         <div className="hidden items-center gap-3 rounded-xl bg-[#F2F8FA] p-3 ring-1 ring-inset ring-[#14677D]/10 sm:flex">
-          <svg viewBox="0 0 36 36" className="size-20 flex-none -rotate-90">
+          <svg aria-hidden="true" viewBox="0 0 36 36" className="size-20 flex-none -rotate-90">
             <circle cx="18" cy="18" r="14" fill="none" stroke="#14677D" strokeOpacity=".12" strokeWidth="6" />
-            <circle cx="18" cy="18" r="14" fill="none" stroke="#2E9E72" strokeOpacity=".45" strokeWidth="6" strokeDasharray="51 88" />
-            <circle cx="18" cy="18" r="14" fill="none" stroke="#E3A33B" strokeOpacity=".5" strokeWidth="6" strokeDasharray="24 88" strokeDashoffset="-51" />
-            <circle cx="18" cy="18" r="14" fill="none" stroke="#D6455A" strokeOpacity=".45" strokeWidth="6" strokeDasharray="13 88" strokeDashoffset="-75" />
+            {split.reduce((acc, [, pct, mood]) => {
+              const len = (pct / 100) * 88;
+              acc.items.push(<circle key={mood} cx="18" cy="18" r="14" fill="none" stroke={{ happy: '#2E9E72', neutral: '#E3A33B', sad: '#D6455A' }[mood]} strokeWidth="6" strokeDasharray={`${len} 88`} strokeDashoffset={-acc.at} />);
+              acc.at += len;
+              return acc;
+            }, { items: [], at: 0 }).items}
           </svg>
-          <span className="grid flex-1 gap-2">
-            {['#2E9E72', '#E3A33B', '#D6455A'].map(c => (
-              <span key={c} className="flex items-center gap-1.5"><i className="size-2 rounded-full opacity-60" style={{ background: c }} /><i className="h-1.5 flex-1 rounded-full bg-[#14677D]/15" /></span>
+          <span className="grid min-w-0 flex-1 gap-1.5">
+            {split.map(([label, pct, mood]) => (
+              <span key={label} className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0A2A35]">
+                <i className={`size-2 flex-none rounded-full ${MOOD[mood].dot}`} />
+                <span className="flex-1 truncate">{label}</span>
+                <b className={MOOD[mood].text}>{pct}%</b>
+              </span>
             ))}
           </span>
         </div>
       </div>
-      {[64, 48].map((w, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-xl bg-[#F2F8FA] px-3 py-2 ring-1 ring-inset ring-[#14677D]/10">
-          <i className="size-6 flex-none rounded-lg bg-[#14677D]/18" />
-          <i className="h-1.5 rounded-full bg-[#14677D]/18" style={{ width: `${w}%` }} />
-          <i className="ml-auto h-4 w-10 rounded-full bg-[#2E9E72]/18" />
-        </div>
-      ))}
-    </div>
-  ) : (
-    <div aria-hidden="true" className="grid gap-1.5 px-3 pb-3">
-      <div className="mb-1 flex gap-1.5">
-        {[56, 44, 64].map((w, i) => <i key={i} className={`h-6 rounded-full ${i ? 'bg-[#14677D]/10' : 'bg-[#14677D]/25'}`} style={{ width: w }} />)}
-      </div>
-      {[70, 55, 62, 48, 66, 52].map((w, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-xl bg-[#F2F8FA] px-3 py-2.5 ring-1 ring-inset ring-[#14677D]/10">
-          <i className="grid size-8 flex-none place-items-center rounded-full bg-[#14677D]/16"><i className="size-3 rounded-full bg-white/70" /></i>
-          <span className="flex-1">
-            <i className="block h-2 rounded-full bg-[#14677D]/22" style={{ width: `${w}%` }} />
-            <i className="mt-1.5 block h-1.5 w-1/3 rounded-full bg-[#14677D]/12" />
-          </span>
-          <i className="hidden h-1.5 w-8 rounded-full bg-[#14677D]/12 sm:block" />
-          <i className={`h-5 w-14 rounded-full ${i % 3 === 1 ? 'bg-[#F08A3C]/22' : 'bg-[#2E9E72]/18'}`} />
-        </div>
-      ))}
     </div>
   ),
   progress: ({ percent }) => (
