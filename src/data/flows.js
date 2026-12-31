@@ -189,7 +189,7 @@ export const FLOWS = {
       { on: 1, say: 'One score for the whole group. No names, no reports and no single person’s result ever reaches the company.',
         s: [
           [head('My health', 'Private'), tell('Only you can see your reports', 'ok'), row('Next step', 'Dietitian call')],
-          [head('Orvena Health Score', 'December'), speedometer('Group average', 72, 'Across all enrolled employees', 'Up 4 points since last quarter')]
+          [head('Corporate Health Score', 'December'), speedometer('Group average', 72, 'Across all enrolled employees', 'Up 4 points since last quarter')]
         ] }
     ]
   }

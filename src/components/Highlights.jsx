@@ -44,7 +44,7 @@ const SERVICE_ICONS = {
   'Home Care Services': 'M3 11 12 4l9 7M5 9.5V20h14V9.5M12 17.5s-3-1.8-3-3.8a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.8-3 3.8Z',
   Teleconsultation: 'M3 7.5A1.5 1.5 0 0 1 4.5 6h10A1.5 1.5 0 0 1 16 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 16.5ZM16 10.5l5-3v9l-5-3',
   Nutrition: 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14ZM5 19l7-7',
-  'Doctor Consultation': 'M6 3v5a4 4 0 0 0 8 0V3M10 12v2.5a5.5 5.5 0 0 0 11 0V12M21 10a1.5 1.5 0 1 0 0 .1',
+  'OPD Consultation': 'M6 3v5a4 4 0 0 0 8 0V3M10 12v2.5a5.5 5.5 0 0 0 11 0V12M21 10a1.5 1.5 0 1 0 0 .1',
   'Yoga and Gym': 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11'
 };
 const LineIcon = ({ name, className = 'size-5' }) => SERVICE_ICONS[name] ? (

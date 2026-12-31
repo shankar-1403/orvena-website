@@ -91,7 +91,7 @@ export const PATHS = [
       { name: 'Home Care Services', photo: 'home-care', big: 'Up to 30% off', points: ['Care at the employee’s home', 'Services and cities to be announced'] },
       { name: 'Teleconsultation', photo: 'teleconsultation', points: ['Speak to a doctor without travelling', 'The doctor sees the history the employee chooses to share'] },
       { name: 'Nutrition', photo: 'nutrition', points: ['One-to-one dietitian consultations', 'Customized diet plans'] },
-      { name: 'Doctor Consultation', photo: 'doctor', points: ['General physician and specialist appointments', 'Follow-ups and prescriptions kept in the app'] },
+      { name: 'OPD Consultation', photo: 'doctor', points: ['General physician and specialist appointments', 'Follow-ups and prescriptions kept in the app'] },
       { name: 'Yoga and Gym', photo: 'yoga', points: ['Yoga and fitness sessions', 'Offers from gym partners'] }
     ],
     next: {
